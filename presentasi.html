@@ -82,6 +82,7 @@ table.h td.c,table.h th.c{text-align:center}
 .dot{display:inline-block;width:18px;height:18px;border-radius:50%}
 .lg{font-size:13px;color:#4b5563;margin-top:10px}.lg .dot{width:12px;height:12px;vertical-align:-1px;margin:0 4px 0 12px}
 .note{font-size:15px;color:#6b7280;padding:20px}
+.cmn{font-size:18px;line-height:1.4}.cmn li{margin-bottom:3px}
 .big{font-size:24px;line-height:1.7}.big li{margin-bottom:10px}
 /* mode presentasi */
 #deck.pres{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center}
@@ -193,6 +194,8 @@ function cmLatest(g,b){
 }
 function cmBays(c){return Object.keys(c.bays||{}).map(k=>({k,v:+c.bays[k]||0})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v)}
 const bayNum=k=>k.replace(/BAY\s*/i,'Bay ');
+const cmTotal=c=>Object.keys((c&&c.bays)||{}).reduce((t,k)=>t+(+c.bays[k]||0),0);
+const nf=n=>(+n||0).toLocaleString('id-ID');
 
 /* ---------- rotasi IRAC/FRAC (sama dengan menu Pestisida) ---------- */
 const gm=n=>MASTER[String(n||'').trim().toLowerCase()]||{};
@@ -264,9 +267,9 @@ function buildSlides(a,b,pa,pb,mode){
   const pestBox=(k)=>{const gs=GHS.filter(g=>(ghAvg(g,a,b).p[k]||0)>0);const use=gs.length?gs:[GHS.find(g=>ghAvg(g,a,b).p[k]!=null)||'GH1'];return[PEST[k]+' '+use.map(g=>GHN[g]).join(' dan '),use.map(g=>pestLine(g,k,a,b,pa,pb))]};
   const used=[];const boxes=[];
   if(rank[0]){used.push(rank[0]);const[t,l]=pestBox(rank[0]);boxes.push([t,l])}
-  const cmG=GHS.map(g=>({g,c:cmLatest(g,b)})).filter(x=>x.c&&(+x.c.popUpdate||0)>0).sort((x,y)=>(+y.c.popUpdate)-(+x.c.popUpdate))[0];
-  if(cmG){const bays=cmBays(cmG.c).slice(0,2).map(x=>bayNum(x.k)+' ('+x.v+')');
-    boxes.push(['Cyclamen Mite '+GHN[cmG.g],[`Populasi ${cmG.c.popAwal||0} → ${cmG.c.popUpdate} (update ${dm(cmG.c.d)}).`,bays.length?`Terbanyak di ${bays.join(' dan ')}.`:'Belum ada rincian per bay.',cmG.c.tindakan?`Tindakan: ${esc(cmG.c.tindakan)}.`:'Treatment dan monitoring difokuskan ke bay terbanyak.']])}
+  const cmG=GHS.map(g=>({g,c:cmLatest(g,b)})).filter(x=>x.c&&cmTotal(x.c)>0).sort((x,y)=>cmTotal(y.c)-cmTotal(x.c))[0];
+  if(cmG){const bays=cmBays(cmG.c).slice(0,2).map(x=>bayNum(x.k)+' ('+nf(x.v)+')');
+    boxes.push(['Cyclamen Mite '+GHN[cmG.g],[`Hitung ulang ${dm(cmG.c.d)}: ${nf(cmTotal(cmG.c))} tanaman terserang CM.`,bays.length?`Terbanyak di ${bays.join(' dan ')}.`:'Belum ada rincian per bay.',cmG.c.tindakan?`Tindakan: ${esc(cmG.c.tindakan)}.`:(cmG.g==='GH1'?'Tindakan: pruning dan SOP CM.':'Treatment dan monitoring difokuskan ke bay terserang.')]])}
   for(const k of rank){if(boxes.length>=3)break;if(used.includes(k)||comb[k]<=0)continue;used.push(k);boxes.push(pestBox(k))}
   while(boxes.length<3)boxes.push(['Hama / penyakit lain',['Tulis catatan di sini.']]);
   const apHtml=mk(1,...[boxes[0][0],boxes[0][1]])+mk(2,boxes[1][0],boxes[1][1])+mk(3,boxes[2][0],boxes[2][1])+mk(4,'Biosecurity dan Lebah Polinasi',['Tulis catatan biosecurity di sini.','Tulis catatan data kunjungan lebah polinasi di sini.']);
@@ -287,7 +290,7 @@ function buildSlides(a,b,pa,pb,mode){
       const cls=c==='sg'||c==='aw'?'hi':d<-0.1?'dn':d>0.1?'up':'',ar=d<-0.1?'↓':d>0.1?'↑':'✓';
       let txt=pestLine(g,k,a,b,pa,pb).replace(/^GH \d: r/,'R');
       let title=PEST[k];
-      if(k==='spidermites'){const cm=cmLatest(g,b);if(cm&&(+cm.popUpdate||0)>0){title='Spidermites dan Cyclamen Mite';const bays=cmBays(cm).slice(0,3).map(x=>bayNum(x.k));txt+=`<br>CM: populasi ${cm.popUpdate}${bays.length?', terbanyak di '+bays.join(', '):''}.`}}
+      if(k==='spidermites'){const cm=cmLatest(g,b);if(cm&&cmTotal(cm)>0){title='Spidermites dan Cyclamen Mite';const bays=cmBays(cm).slice(0,3).map(x=>bayNum(x.k));txt+=`<br>CM: ${nf(cmTotal(cm))} tanaman terserang (hitung ${dm(cm.d)})${bays.length?', terbanyak di '+bays.join(', '):''}.`}}
       return`<div class="nc ${cls}"><div class="h"><span class="ar">${ar}</span><span class="t">${title}</span></div>${ed(g+'n'+i,txt)}</div>`}).join('');
     S.push(['Ringkasan HPT '+GHN[g],cur.n?`<div class="kp3">${kp}</div><div class="nc3">${nc}</div>`:`<div class="note">Belum ada data scouting ${GHN[g]} di periode ini. Pastikan Sheets Monitoring HPT sudah tersambung atau pilih tanggal lain.</div>`]);
 
@@ -316,21 +319,25 @@ function buildSlides(a,b,pa,pb,mode){
   /* Cyclamen Mite: slide khusus per GH (selalu ada; hapus manual di PPTX kalau tidak dipakai) */
   GHS.forEach(g=>{
     const c=cmLatest(g,b);
-    if(!c){S.push(['Cyclamen Mite '+GHN[g],`<div class="note">Belum ada data Cyclamen Mite ${GHN[g]}. Isi lewat menu Cyclamen Mite (CM) di app, atau hapus slide ini.</div>`+ed('cm'+g+'n','<ul><li>Klik untuk menulis catatan Cyclamen Mite</li></ul>','big')]);return}
-    const hist=[];Object.keys(CM).filter(d=>d<=b).sort().forEach(d=>{const x=Object.keys(CM[d]||{}).find(y=>gk(y)===g);if(x)hist.push({d,pu:+CM[d][x].popUpdate||0})});
-    const h8=hist.slice(-8);
-    const p0=+c.popAwal||0,pu=+c.popUpdate||0,dl=pu-p0,pct=p0>0?Math.abs(dl)/p0*100:null;
-    const cc=dl>0?'aw':dl<0?'ok':'na',lab=dl>0?'Naik':dl<0?'Turun':'Stabil';
-    const kp=`<div class="kp3"><div class="kb" style="height:128px"><small>Populasi Awal</small><b class="c-na">${p0}</b><span>Awal serangan di ${GHN[g]}</span></div><div class="kb" style="height:128px"><small>Update Terakhir</small><b class="c-${pu>0?'aw':'ok'}">${pu}</b><span>${dm(c.d)}${c.d<a?' (di luar periode ini)':''}</span></div><div class="kb" style="height:128px"><small>Perubahan</small><b class="c-${cc}">${dl>0?'+':''}${dl}</b><span>${lab}${pct!=null?' '+f(pct,0)+'%':''} dari populasi awal</span></div></div>`;
+    if(!c){S.push(['Cyclamen Mite '+GHN[g],`<div class="note">Belum ada data Cyclamen Mite ${GHN[g]}. Isi lewat menu Cyclamen Mite (CM) di app, atau hapus slide ini.</div>`+ed('cm'+g+'n','<ul><li>Klik untuk menulis catatan Cyclamen Mite</li></ul>','cmn')]);return}
+    const hist=[];Object.keys(CM).filter(d=>d<=b).sort().forEach(d=>{const x=Object.keys(CM[d]||{}).find(y=>gk(y)===g);if(x)hist.push({d,t:cmTotal(CM[d][x])})});
+    const h8=hist.slice(-8),prev=hist.length>1?hist[hist.length-2]:null;
+    const tot=cmTotal(c),bl=cmBays(c),top=bl[0];
+    const dl=prev?tot-prev.t:0;
+    const kPrev=prev?`<div class="kb" style="height:128px"><small>Dibanding Hitungan ${dm(prev.d)}</small><b class="c-${dl>0?'aw':dl<0?'ok':'na'}">${dl>0?'+':''}${nf(dl)}</b><span>${dl<0?'Turun':dl>0?'Naik':'Sama'} dari ${nf(prev.t)} tanaman</span></div>`:`<div class="kb" style="height:128px"><small>Dibanding Hitungan Lalu</small><b class="c-na">–</b><span>Baru satu kali dihitung</span></div>`;
+    const kp=`<div class="kp3"><div class="kb" style="height:128px"><small>Tanaman Terserang CM</small><b class="c-${tot>0?'aw':'ok'}">${nf(tot)}</b><span>Hitung ulang ${dm(c.d)}${c.d<a?' (di luar periode ini)':''}</span></div>${kPrev}<div class="kb" style="height:128px"><small>Bay Terbanyak</small><b class="c-sg">${top?bayNum(top.k):'–'}</b><span>${top?nf(top.v)+' tanaman ('+f(top.v/tot*100,0)+'% dari total)':'Tidak ada bay terserang'}</span></div></div>`;
     const idB='cmb_'+g,idT='cmt_'+g;
     post.push(()=>{
-      const bl=[],bv=[];for(let i=1;i<=10;i++){bl.push('Bay '+i);bv.push(+(c.bays||{})['BAY '+i]||0)}
-      charts.push(new Chart(document.getElementById(idB),{type:'bar',data:{labels:bl,datasets:[{label:'Populasi',data:bv,backgroundColor:'#c2410c'}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{title:{display:true,text:'Populasi per Bay (update '+dm(c.d)+')',font:{size:15}},legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:12}}},x:{ticks:{font:{size:11}}}}}}));
-      charts.push(new Chart(document.getElementById(idT),{type:'line',data:{labels:h8.map(x=>dm(x.d)),datasets:[{label:'Update populasi',data:h8.map(x=>x.pu),borderColor:'#b91c1c',backgroundColor:'#b91c1c',pointRadius:4,borderWidth:2.5,tension:0}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{title:{display:true,text:'Tren Populasi CM (update)',font:{size:15}},legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:12}}},x:{ticks:{font:{size:12}}}}}}));
+      const bn=[],bv=[];for(let i=1;i<=10;i++){bn.push('Bay '+i);bv.push(+(c.bays||{})['BAY '+i]||0)}
+      charts.push(new Chart(document.getElementById(idB),{type:'bar',data:{labels:bn,datasets:[{label:'Tanaman terserang',data:bv,backgroundColor:'#c2410c'}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{title:{display:true,text:'Tanaman Terserang per Bay (hitung '+dm(c.d)+')',font:{size:15}},legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:12}}},x:{ticks:{font:{size:11}}}}}}));
+      charts.push(new Chart(document.getElementById(idT),{type:'line',data:{labels:h8.map(x=>dm(x.d)),datasets:[{label:'Total terserang',data:h8.map(x=>x.t),borderColor:'#b91c1c',backgroundColor:'#b91c1c',pointRadius:4,borderWidth:2.5,tension:0}]},options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{title:{display:true,text:'Tren Total Tanaman Terserang (tiap hitung)',font:{size:15}},legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:12}}},x:{ticks:{font:{size:12}}}}}}));
     });
-    const bays=cmBays(c).slice(0,3).map(x=>bayNum(x.k)+' ('+x.v+')');
-    const note=`<ul><li>${bays.length?'Terbanyak di '+bays.join(', ')+'.':'Belum ada rincian per bay.'}</li><li>${c.tindakan?'Tindakan: '+esc(c.tindakan)+'.':'Treatment dan monitoring difokuskan ke bay terbanyak.'}</li></ul>`;
-    S.push(['Cyclamen Mite '+GHN[g],kp+`<div style="display:flex;gap:12px;margin-bottom:10px"><div class="cbox" style="width:440px;height:222px;margin:0"><canvas id="${idB}"></canvas></div><div class="cbox" style="width:440px;height:222px;margin:0"><canvas id="${idT}"></canvas></div></div>`+ed('cm'+g+'n',note,'')]);
+    const bs=bl.slice(0,3).map(x=>bayNum(x.k)+' ('+nf(x.v)+')');
+    const l1=tot>0?`Hasil hitung ulang ${dm(c.d)}: <b>${nf(tot)} tanaman</b> terserang CM, ${bl.length>1?'terbanyak di '+bs.join(', '):'hanya di '+bs[0]}.`:`Hasil hitung ulang ${dm(c.d)}: tidak ada tanaman terserang CM.`;
+    const l2=c.tindakan?`Tindakan: ${esc(c.tindakan)}.`:(g==='GH1'?'Sudah ditreatment dengan pruning dan SOP CM.':'Treatment dan monitoring difokuskan ke bay yang terserang.');
+    const l3=prev?(dl<0?`Turun ${nf(-dl)} tanaman dari hitungan ${dm(prev.d)} (${nf(prev.t)}).`:dl>0?`Naik ${nf(dl)} tanaman dari hitungan ${dm(prev.d)} (${nf(prev.t)}).`:`Sama dengan hitungan ${dm(prev.d)}.`):'';
+    const note=`<ul><li>${l1}</li><li>${l2}</li>${l3?'<li>'+l3+'</li>':''}</ul>`;
+    S.push(['Cyclamen Mite '+GHN[g],kp+`<div style="display:flex;gap:12px;margin-bottom:8px"><div class="cbox" style="width:440px;height:215px;margin:0"><canvas id="${idB}"></canvas></div><div class="cbox" style="width:440px;height:215px;margin:0"><canvas id="${idT}"></canvas></div></div>`+ed('cm'+g+'n',note,'cmn')]);
   });
 
   /* Lebah: 3 gambar (tren harian, kunjungan per bay, berdasarkan cuaca/suhu) */
