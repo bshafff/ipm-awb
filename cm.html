@@ -131,7 +131,7 @@
     <div class="card">
       <div class="form-header">
         <div class="form-group">
-          <label>Pilih Tanggal</label>
+          <label>Pilih Bulan</label>
           <select id="cmFilterDate" onchange="renderDashboard()" style="width:100%; padding:10px; border:1.5px solid #d8d8d0; border-radius:8px; font-size:1rem;"></select>
         </div>
         <div class="form-group">
@@ -148,20 +148,42 @@
     <div class="summary-cards" id="summaryCards"></div>
 
     <div class="card">
-      <h3 style="font-size:0.9rem; margin-bottom:10px;">Tingkat Penyebaran per BAY</h3>
+      <h3 style="font-size:0.9rem; margin-bottom:10px;">Puncak Penyebaran per BAY (bulan ini)</h3>
       <div class="chart-box"><canvas id="cmBarChart"></canvas></div>
     </div>
 
     <div class="card">
-      <h3 style="font-size:0.9rem; margin-bottom:10px;">Tren Total Terinfeksi & Populasi</h3>
+      <h3 style="font-size:0.9rem; margin-bottom:10px;">Tren Harian Total Terinfeksi & Populasi</h3>
       <div class="chart-box"><canvas id="cmLineChart"></canvas></div>
     </div>
 
     <div class="card">
-      <h3 style="font-size:0.9rem; margin-bottom:10px;">Rincian Data</h3>
+      <h3 style="font-size:0.9rem; margin-bottom:10px;">Rincian per BAY</h3>
       <div style="overflow-x:auto;">
         <table id="cmTable">
-          <thead><tr><th>BAY</th><th>Terinfeksi</th></tr></thead>
+          <thead><tr><th>BAY</th><th>Puncak</th><th>Terakhir</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:0.9rem; margin-bottom:4px;">Riwayat Harian <span id="histMonthLbl" style="font-weight:400; color:#666;"></span></h3>
+      <div style="font-size:0.7rem; color:#666; margin-bottom:8px;">Tap baris untuk buka & edit di Input Harian</div>
+      <div style="overflow-x:auto;">
+        <table id="cmDaily">
+          <thead><tr><th>Tgl</th><th>GH</th><th>Infeksi</th><th>Pop.</th><th>Tindakan</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:0.9rem; margin-bottom:4px;">Riwayat per Bulan</h3>
+      <div style="font-size:0.7rem; color:#666; margin-bottom:8px;">Tap baris untuk pilih bulan</div>
+      <div style="overflow-x:auto;">
+        <table id="cmMonths">
+          <thead><tr><th>Bulan</th><th>Hari input</th><th>Puncak</th><th>Terakhir</th><th>Pop. sisa</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -334,160 +356,183 @@
     } catch(e) { console.error('Gagal fetch CM:', e); }
   }
 
+  const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const monthLabel = m => BULAN[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+  const dmy = d => d.slice(8) + '/' + d.slice(5, 7);
+  const escH = t => String(t == null ? '' : t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const ghLabel = gh => gh.replace('GH', 'GH ');
+
+  function selGHs() { const v = document.getElementById('cmFilterGH').value; return v === 'ALL' ? ['GH1','GH2'] : [v]; }
+  function hasGH(d, ghs) { return ghs.some(gh => cmData[d] && cmData[d][gh]); }
+  function ghTotal(x) { let s = 0; if (x && x.bays) BAYS.forEach(b => s += (+x.bays[b] || 0)); return s; }
+  function dayTotal(d, ghs) { let s = 0; ghs.forEach(gh => { if (cmData[d] && cmData[d][gh]) s += ghTotal(cmData[d][gh]); }); return s; }
+  function dayBay(d, ghs, bay) { let s = 0; ghs.forEach(gh => { const x = cmData[d] && cmData[d][gh]; if (x && x.bays) s += (+x.bays[bay] || 0); }); return s; }
+
+  function monthStats(m, ghs) {
+    const ds = Object.keys(cmData).filter(d => d.startsWith(m) && hasGH(d, ghs)).sort();
+    if (!ds.length) return null;
+    const tot = ds.map(d => dayTotal(d, ghs));
+    let pi = 0; tot.forEach((t, i) => { if (t >= tot[pi]) pi = i; });
+    let popAwal = 0, popSisa = 0;
+    ghs.forEach(gh => {
+      const dd = ds.filter(d => cmData[d][gh]);
+      if (dd.length) { const x = cmData[dd[dd.length - 1]][gh]; popAwal += (+x.popAwal || 0); popSisa += (+x.popUpdate || 0); }
+    });
+    return { ds, tot, peak: tot[pi], peakDate: ds[pi], last: tot[tot.length - 1], lastDate: ds[ds.length - 1], popAwal, popSisa };
+  }
+
   function populateFilter() {
     const sel = document.getElementById('cmFilterDate');
-    const dates = Object.keys(cmData).sort().reverse();
-    sel.innerHTML = dates.map(d => `<option value="${d}">${d}</option>`).join('');
-    if (dates.length === 0) sel.innerHTML = '<option value="">Belum ada data</option>';
+    const old = sel.value;
+    const months = [...new Set(Object.keys(cmData).map(d => d.slice(0, 7)))].sort().reverse();
+    sel.innerHTML = months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join('');
+    if (months.length === 0) sel.innerHTML = '<option value="">Belum ada data</option>';
+    else if (months.includes(old)) sel.value = old;
   }
 
   function renderDashboard() {
-    const tgl = document.getElementById('cmFilterDate').value;
-    const ghFilter = document.getElementById('cmFilterGH').value;
-    
-    if (!tgl || !cmData[tgl]) {
-      document.getElementById('summaryCards').innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#999; padding:20px;">Belum ada data untuk tanggal ini</div>';
-      document.getElementById('cmTable').querySelector('tbody').innerHTML = '';
-      if(barChart) barChart.destroy(); if(lineChart) lineChart.destroy();
+    const m = document.getElementById('cmFilterDate').value;
+    const ghs = selGHs();
+    const allMonths = [...new Set(Object.keys(cmData).map(d => d.slice(0, 7)))].sort();
+    const st = m ? monthStats(m, ghs) : null;
+
+    renderMonthHistory(allMonths, ghs, m);
+
+    if (!st) {
+      document.getElementById('summaryCards').innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#999; padding:20px;">Belum ada data untuk bulan / GH ini</div>';
+      ['cmTable','cmDaily'].forEach(id => document.getElementById(id).querySelector('tbody').innerHTML = '');
+      document.getElementById('histMonthLbl').textContent = '';
+      if (barChart) { barChart.destroy(); barChart = null; }
+      if (lineChart) { lineChart.destroy(); lineChart = null; }
       return;
     }
 
-    let totalInfeksi = 0;
-    let totalPopAwal = 0;
-    let totalPopUpdate = 0;
-    let tindakanList = [];
-    const labels = BAYS;
-    const dataCounts = new Array(10).fill(0);
-
-    const ghs = ghFilter === 'ALL' ? ['GH1', 'GH2'] : [ghFilter];
-    
-    ghs.forEach(gh => {
-      const d = cmData[tgl][gh];
-      if (!d) return;
-      totalPopAwal += (d.popAwal || 0);
-      totalPopUpdate += (d.popUpdate || 0);
-      if (d.tindakan) tindakanList.push(`<b>[${gh}]</b> ${d.tindakan}`);
-      
-      BAYS.forEach((bay, idx) => {
-        const count = d.bays ? (d.bays[bay] || 0) : 0;
-        dataCounts[idx] += count;
-        totalInfeksi += count;
-      });
-    });
-
-    const tableBody = document.getElementById('cmTable').querySelector('tbody');
-    tableBody.innerHTML = labels.map((bay, i) => `
-      <tr>
-        <td style="font-weight:bold;">${bay}</td>
-        <td style="${dataCounts[i] > 50 ? 'color:#dc2626;font-weight:bold' : ''}">${dataCounts[i]}</td>
-      </tr>
-    `).join('');
-
-    const dates = Object.keys(cmData).sort();
-    const idx = dates.indexOf(tgl);
+    // ----- perbandingan dengan bulan sebelumnya yang ada datanya -----
+    const mi = allMonths.indexOf(m);
+    let prev = null;
+    for (let i = mi - 1; i >= 0 && !prev; i--) { const ps = monthStats(allMonths[i], ghs); if (ps) prev = { m: allMonths[i], ...ps }; }
     let deltaHTML = '<span style="color:#666">-</span>';
-    if (idx > 0) {
-      const prevTgl = dates[idx - 1];
-      let prevInfeksi = 0;
-      ghs.forEach(gh => {
-        if(cmData[prevTgl][gh]) {
-          BAYS.forEach(bay => prevInfeksi += (cmData[prevTgl][gh].bays?.[bay] || 0));
-        }
-      });
-      const diff = totalInfeksi - prevInfeksi;
-      if (diff < 0) deltaHTML = `<span style="color:#16a34a">▼ Turun ${Math.abs(diff)}</span>`;
-      else if (diff > 0) deltaHTML = `<span style="color:#dc2626">▲ Naik ${diff}</span>`;
-      else deltaHTML = `<span style="color:#666">Sama (=)</span>`;
+    if (prev) {
+      const diff = st.peak - prev.peak;
+      deltaHTML = diff < 0 ? `<span style="color:#16a34a">▼ Turun ${Math.abs(diff)}</span>`
+                : diff > 0 ? `<span style="color:#dc2626">▲ Naik ${diff}</span>`
+                : '<span style="color:#666">Sama (=)</span>';
+      deltaHTML += ` <span style="color:#999">(${monthLabel(prev.m)}: ${prev.peak})</span>`;
     }
+
+    // ----- tindakan bulan ini (terbaru dulu, tanpa duplikat) -----
+    const seen = new Set(), tindakan = [];
+    [...st.ds].reverse().forEach(d => ghs.forEach(gh => {
+      const x = cmData[d][gh]; if (!x || !x.tindakan) return;
+      const key = gh + '|' + x.tindakan; if (seen.has(key)) return; seen.add(key);
+      tindakan.push(`<b>[${ghLabel(gh)}]</b> ${escH(x.tindakan)} <span style="color:#999">(${dmy(d)})</span>`);
+    }));
 
     document.getElementById('summaryCards').innerHTML = `
       <div class="sc">
-        <small>TOTAL TERINFEKSI</small>
-        <b>${totalInfeksi} <span style="font-size:0.8rem; font-weight:normal">tanaman</span></b>
-        <div style="font-size:0.75rem; margin-top:5px;">vs Hari Sblm: ${deltaHTML}</div>
+        <small>PUNCAK ${monthLabel(m).toUpperCase()}</small>
+        <b>${st.peak} <span style="font-size:0.8rem; font-weight:normal">tanaman</span></b>
+        <div style="font-size:0.75rem; margin-top:5px;">Tercatat ${dmy(st.peakDate)} · vs bln lalu: ${deltaHTML}</div>
       </div>
-      <div class="sc" style="border-left-color:#3b82f6;">
-        <small>POPULASI TANAMAN</small>
-        <b style="color:#3b82f6; font-size:1rem;">Awal: ${totalPopAwal}</b><br>
-        <b style="color:#3b82f6; font-size:1rem;">Sisa : ${totalPopUpdate}</b>
+      <div class="sc" style="border-left-color:#f59e0b;">
+        <small>TERAKHIR (${dmy(st.lastDate)})</small>
+        <b style="color:#f59e0b;">${st.last} <span style="font-size:0.8rem; font-weight:normal">tanaman</span></b>
+        <div style="font-size:0.75rem; margin-top:5px;">${st.ds.length} hari input bulan ini</div>
       </div>
-      <div class="sc" style="border-left-color:#f59e0b; grid-column: 1 / -1;">
-        <small>TINDAKAN / CATATAN</small>
-        <div style="font-size:0.85rem; margin-top:4px;">${tindakanList.length ? tindakanList.join('<br>') : '<i>Tidak ada catatan</i>'}</div>
+      <div class="sc" style="border-left-color:#3b82f6; grid-column: 1 / -1;">
+        <small>POPULASI TANAMAN (update terakhir bulan ini)</small>
+        <b style="color:#3b82f6; font-size:1rem;">Awal: ${st.popAwal}</b> &nbsp; <b style="color:#3b82f6; font-size:1rem;">Sisa: ${st.popSisa}</b>
+      </div>
+      <div class="sc" style="border-left-color:#10b981; grid-column: 1 / -1;">
+        <small>TINDAKAN / CATATAN BULAN INI</small>
+        <div style="font-size:0.85rem; margin-top:4px;">${tindakan.length ? tindakan.join('<br>') : '<i>Tidak ada catatan</i>'}</div>
       </div>
     `;
+
+    // ----- per BAY: puncak & terakhir -----
+    const peakBay = BAYS.map(b => Math.max(...st.ds.map(d => dayBay(d, ghs, b))));
+    const lastBay = BAYS.map(b => dayBay(st.lastDate, ghs, b));
+    document.getElementById('cmTable').querySelector('tbody').innerHTML = BAYS.map((bay, i) => `
+      <tr>
+        <td style="font-weight:bold;">${bay}</td>
+        <td style="${peakBay[i] > 50 ? 'color:#dc2626;font-weight:bold' : ''}">${peakBay[i]}</td>
+        <td>${lastBay[i]}</td>
+      </tr>`).join('');
 
     if (barChart) barChart.destroy();
     barChart = new Chart(document.getElementById('cmBarChart'), {
       type: 'bar',
       data: {
-        labels: labels,
-        datasets: [{
-          label: 'Jumlah Terinfeksi',
-          data: dataCounts,
-          backgroundColor: dataCounts.map(c => c > 50 ? '#dc2626' : c > 0 ? '#f59e0b' : '#e5e7eb'),
-          borderRadius: 4
-        }]
+        labels: BAYS,
+        datasets: [{ label: 'Puncak Terinfeksi', data: peakBay,
+          backgroundColor: peakBay.map(c => c > 50 ? '#dc2626' : c > 0 ? '#f59e0b' : '#e5e7eb'), borderRadius: 4 }]
       },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
     });
 
-    const trendLabels = dates.slice(-7);
-    
-    const trendInfeksi = trendLabels.map(d => {
-      let sum = 0;
-      ghs.forEach(gh => {
-        if(cmData[d][gh]) BAYS.forEach(b => sum += (cmData[d][gh].bays?.[b] || 0));
-      });
-      return sum;
-    });
-
-    const trendPopulasi = trendLabels.map(d => {
-      let sum = 0;
-      ghs.forEach(gh => {
-        if(cmData[d][gh]) sum += (cmData[d][gh].popUpdate || 0);
-      });
-      return sum;
-    });
-
+    // ----- tren harian dalam bulan -----
+    const trendPop = st.ds.map(d => { let s = 0; ghs.forEach(gh => { if (cmData[d][gh]) s += (+cmData[d][gh].popUpdate || 0); }); return s; });
     if (lineChart) lineChart.destroy();
     lineChart = new Chart(document.getElementById('cmLineChart'), {
       type: 'line',
       data: {
-        labels: trendLabels,
+        labels: st.ds.map(dmy),
         datasets: [
-          {
-            label: 'Total Terinfeksi',
-            data: trendInfeksi,
-            borderColor: '#dc2626',
-            backgroundColor: 'rgba(220,38,38,0.1)',
-            fill: true, tension: 0.3, yAxisID: 'y'
-          },
-          {
-            label: 'Update Populasi',
-            data: trendPopulasi,
-            borderColor: '#3b82f6',
-            borderDash: [5, 5],
-            fill: false, tension: 0.3, yAxisID: 'y1'
-          }
+          { label: 'Total Terinfeksi', data: st.tot, borderColor: '#dc2626', backgroundColor: 'rgba(220,38,38,0.1)', fill: true, tension: 0.3, yAxisID: 'y' },
+          { label: 'Update Populasi', data: trendPop, borderColor: '#3b82f6', borderDash: [5, 5], fill: false, tension: 0.3, yAxisID: 'y1' }
         ]
       },
-      options: { 
-        responsive: true, maintainAspectRatio: false, 
-        plugins: { legend: { position: 'bottom' } }, 
-        scales: { 
-          y: { beginAtZero: true, position: 'left', title: {display:true, text:'Infeksi'} },
-          y1: { beginAtZero: true, position: 'right', grid: {drawOnChartArea: false}, title: {display:true, text:'Populasi'} }
-        } 
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } },
+        scales: {
+          y: { beginAtZero: true, position: 'left', title: { display: true, text: 'Infeksi' } },
+          y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Populasi' } }
+        }
       }
     });
+
+    // ----- riwayat harian (bulan terpilih) -----
+    document.getElementById('histMonthLbl').textContent = '· ' + monthLabel(m);
+    const rows = [];
+    [...st.ds].reverse().forEach(d => ghs.forEach(gh => {
+      const x = cmData[d][gh]; if (!x) return;
+      rows.push(`<tr onclick="openEntry('${d}','${gh}')" style="cursor:pointer;">
+        <td style="white-space:nowrap;">${dmy(d)}</td><td>${ghLabel(gh)}</td>
+        <td style="font-weight:bold; color:${ghTotal(x) > 0 ? '#dc2626' : '#666'};">${ghTotal(x)}</td>
+        <td>${+x.popUpdate || 0}</td><td>${x.tindakan ? escH(x.tindakan) : '<span style="color:#bbb">-</span>'}</td></tr>`);
+    }));
+    document.getElementById('cmDaily').querySelector('tbody').innerHTML = rows.join('');
+  }
+
+  function renderMonthHistory(allMonths, ghs, selected) {
+    const rows = [...allMonths].reverse().map(mm => {
+      const s = monthStats(mm, ghs); if (!s) return '';
+      return `<tr onclick="pickMonth('${mm}')" style="cursor:pointer;${mm === selected ? 'background:#fef2f2;' : ''}">
+        <td style="font-weight:bold;">${monthLabel(mm)}</td><td>${s.ds.length}</td>
+        <td style="color:#dc2626; font-weight:bold;">${s.peak}</td><td>${s.last}</td><td>${s.popSisa}</td></tr>`;
+    }).join('');
+    document.getElementById('cmMonths').querySelector('tbody').innerHTML = rows || '<tr><td colspan="5" style="color:#999; text-align:center;">Belum ada data</td></tr>';
+  }
+
+  function pickMonth(m) {
+    document.getElementById('cmFilterDate').value = m;
+    renderDashboard();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function openEntry(tgl, gh) {
+    document.getElementById('cmTanggal').value = tgl;
+    switchTab('form');
+    setGH(gh); // otomatis memuat data tanggal & GH tersebut
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function switchTab(tab) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
     document.getElementById('tab-' + tab).style.display = 'block';
-    event.target.classList.add('active');
+    document.querySelectorAll('.tab-btn')[tab === 'form' ? 0 : 1].classList.add('active');
     if (tab === 'dashboard') {
       if (!document.getElementById('cmFilterDate').value) populateFilter();
       renderDashboard();
