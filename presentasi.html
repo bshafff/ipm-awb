@@ -83,6 +83,7 @@ table.h td.c,table.h th.c{text-align:center}
 .lg{font-size:13px;color:#4b5563;margin-top:10px}.lg .dot{width:12px;height:12px;vertical-align:-1px;margin:0 4px 0 12px}
 .note{font-size:15px;color:#6b7280;padding:20px}
 .cmn{font-size:18px;line-height:1.4}.cmn li{margin-bottom:3px}
+.lbk{font-size:34px;font-weight:700;line-height:1.15;color:#1f4d2b}.lbn{font-size:16px;line-height:1.35}.lbn ul{margin:0}
 .big{font-size:24px;line-height:1.7}.big li{margin-bottom:10px}
 /* mode presentasi */
 #deck.pres{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center}
@@ -115,7 +116,7 @@ table.h td.c,table.h th.c{text-align:center}
       <button id="bPptx" onclick="exportPptx()">📥 Unduh PPTX</button>
       <button class="sec" onclick="load()">🔄 Muat ulang data</button>
     </div>
-    <p class="tip">Klik teks di slide untuk mengedit (tersimpan otomatis per periode). Slide <b>Reject Buah</b>, <b>Lebah Polinasi</b>, dan <b>Dokumentasi</b> berisi kotak gambar: klik kotaknya lalu pilih gambar, atau arahkan kursor ke kotak dan tekan <b>Ctrl+V</b> untuk menempel screenshot dari app lain.</p>
+    <p class="tip">Klik teks di slide untuk mengedit (tersimpan otomatis per periode). Slide <b>Reject Buah</b>, <b>Analisis Polinasi</b>, dan <b>Dokumentasi</b> berisi kotak gambar: klik kotaknya lalu pilih gambar, atau arahkan kursor ke kotak dan tekan <b>Ctrl+V</b> untuk menempel screenshot dari app lain. Untuk Analisis Polinasi, potong bagian dari Laporan Analisis Polinasi (grafik flowering vs kunjungan, heatmap kunjungan per bay, tabel hubungan panen &amp; reject) lalu isi 4 angka kunci dan kesimpulannya.</p>
   </div>
   <div id="deck"><div class="card" style="text-align:center">Memuat data…</div></div>
 </div>
@@ -340,8 +341,15 @@ function buildSlides(a,b,pa,pb,mode){
     S.push(['Cyclamen Mite '+GHN[g],kp+`<div style="display:flex;gap:12px;margin-bottom:8px"><div class="cbox" style="width:440px;height:215px;margin:0"><canvas id="${idB}"></canvas></div><div class="cbox" style="width:440px;height:215px;margin:0"><canvas id="${idT}"></canvas></div></div>`+ed('cm'+g+'n',note,'cmn')]);
   });
 
-  /* Lebah: 3 gambar (tren harian, kunjungan per bay, berdasarkan cuaca/suhu) */
-  GHS.forEach(g=>S.push(['Lebah Polinasi '+GHN[g],`<div style="display:flex;gap:12px"><div style="display:flex;flex-direction:column;gap:10px">${slot('lebah_'+g+'_tren',440,235,'Tren harian')}${slot('lebah_'+g+'_bay',440,300,'Kunjungan per bay')}</div><div>${slot('lebah_'+g+'_cuaca',440,545,'Berdasarkan cuaca &amp; rentang suhu','align-items:flex-start')}</div></div>`]));
+  /* Lebah: Analisis Polinasi (dari Laporan Analisis Polinasi di bee-form): 4 angka kunci, 3 gambar, kesimpulan */
+  GHS.forEach(g=>{
+    const kp=(k,lbl,hint)=>`<div class="kb" style="height:98px;padding:9px 14px"><small style="font-size:15px">${lbl}</small>${ed('lb_'+g+'_'+k,'–','lbk')}<span style="font-size:13px">${hint}</span></div>`;
+    const kRow=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px">${kp('flow','Flowering terakhir','rata² bunga per bay')}${kp('kunj','Kunjungan terakhir','rata² per sesi')}${kp('r1','r bunga ↔ kunjungan','antar bay, minggu sama')}${kp('r2','r kunjungan → reject','jeda +3 minggu')}</div>`;
+    const kes=`<ul><li>Bunga ↔ kunjungan: r = … (…)</li><li>Bay kunjungan terendah / perlu dicek: …</li><li>Kunjungan → reject: …</li><li>Tindak lanjut: …</li></ul>`;
+    S.push(['Analisis Polinasi '+GHN[g],kRow
+      +`<div style="display:flex;gap:12px;margin-bottom:10px">${slot('polinasi_'+g+'_flow',440,205,'Flowering vs kunjungan per minggu')}${slot('polinasi_'+g+'_bay',440,205,'Kunjungan lebah per bay')}</div>`
+      +`<div style="display:flex;gap:12px"><div style="width:440px;height:200px;overflow:hidden;background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;padding:8px 12px"><div style="font-size:15px;color:#374151;font-weight:700;margin-bottom:2px">Kesimpulan</div>${ed('lb_'+g+'_kes',kes,'lbn')}</div>${slot('polinasi_'+g+'_reject',440,200,'Hubungan dengan panen &amp; reject')}</div>`]);
+  });
 
   /* Gagasan */
   S.push(['Gagasan & Issue HPT',ed('gagasan','<ul><li>Klik untuk menulis gagasan atau issue HPT</li></ul>','big')]);
