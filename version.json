@@ -1,5 +1,5 @@
 {
-  "version": "1.6.6",
-  "released": "2026-12-04",
-  "notes": "Presentasi Mingguan IPM (slide otomatis + unduh PPTX), Laporan Manajemen, slide Cyclamen Mite per GH"
+  "version": "1.7.0",
+  "released": "2026-12-15",
+  "notes": "Tampilan baru ala Form Kunjungan Lebah: app bar, menu bawah, pengaturan, notifikasi toast & banner update, banner pasang aplikasi, status online/offline."
 }

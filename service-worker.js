@@ -1,5 +1,5 @@
 /* AWB Apps — Service Worker v13 */
-const CACHE_NAME = 'awb-apps-v32'; // Naikkan versi agar browser memuat SW baru
+const CACHE_NAME = 'awb-apps-v33'; // Naikkan versi agar browser memuat SW baru
 
 const PRECACHE = [
   './',
@@ -16,6 +16,8 @@ const PRECACHE = [
   './assets/strawberry.png',
   './outbox.js',
   './core.js',
+  './awb-ui.css',
+  './awb-ui.js',
   'https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js',
@@ -56,6 +58,10 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   
+  // version.json & request cache-bust selalu langsung ke jaringan
+  if (url.pathname.endsWith('version.json') || url.searchParams.has('t') || url.searchParams.has('v')) return;
+  if (url.hostname.includes('fonts.g')) return;
+
   // Jangan cache Google Apps Script
   if (url.hostname.includes('script.google.com')) return;
 
@@ -83,3 +89,5 @@ self.addEventListener('fetch', (e) => {
     )
   );
 });
+
+self.addEventListener('message', (e) => { if (e.data && e.data.type === 'SKIP_WAITING') self.skipWaiting(); });

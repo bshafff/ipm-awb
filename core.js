@@ -62,72 +62,53 @@ async function welcomeConnect() {
   showAppScreen();
 }
 
-// ========== UPDATE BUTTON ==========
-let _updateBtn = null;
-function getUpdateBtn() {
-  if (_updateBtn) return _updateBtn;
-  _updateBtn = document.createElement('button');
-  _updateBtn.id = 'globalUpdateBtn';
-  _updateBtn.style.cssText = 'position:fixed;top:calc(10px + env(safe-area-inset-top));right:10px;z-index:9998;padding:8px 14px;background:#9ca3af;color:#fff;border:none;border-radius:99px;font-weight:700;font-size:12px;cursor:pointer;display:block;box-shadow:0 2px 10px rgba(0,0,0,0.25);transition:0.3s;';
-  _updateBtn.onclick = manualUpdate;
-  _updateBtn.textContent = '🔄 Update';
-  document.body.appendChild(_updateBtn);
-  return _updateBtn;
-}
-
-async function checkVersion() {
-  const btn = getUpdateBtn();
+// ========== UPDATE (banner + toast, tampilan ada di awb-ui.js) ==========
+async function checkVersion(silent) {
   try {
     const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) return;
+    if (!res.ok) return 'error';
     const remote = await res.json();
     const localVer = localStorage.getItem(APP_VERSION_KEY);
     const labelEl = document.getElementById('app-version-label');
-    if (labelEl) labelEl.textContent = 'v' + (localVer || remote.version || '?');
-    
-    if (!localVer) { localStorage.setItem(APP_VERSION_KEY, remote.version); return; }
-    
-    if (localVer === remote.version) {
-      btn.textContent = '🔄 Update';
-      btn.style.background = '#9ca3af';
-      btn.disabled = false;
-    } else {
-      btn.textContent = '🆕 v' + remote.version;
-      btn.style.background = '#f59e0b';
-      btn.disabled = false;
-    }
-  } catch (e) {}
+    if (labelEl) labelEl.textContent = 'v' + (localVer || remote.version || '?') + (remote.released ? ' · ' + remote.released : '');
+    if (!localVer) { localStorage.setItem(APP_VERSION_KEY, remote.version); return 'first'; }
+    if (localVer === remote.version) { window.AWB && AWB.clearUpdate(); return 'latest'; }
+    window.AWB && AWB.update(remote);
+    return remote.version;
+  } catch (e) { return 'error'; }
 }
 
 async function performHardReset(newVersion) {
   if (newVersion) localStorage.setItem(APP_VERSION_KEY, newVersion);
-  if ('serviceWorker' in navigator) {
-    const regs = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(regs.map(r => r.unregister()));
-  }
-  if ('caches' in window) {
-    const keys = await caches.keys();
-    await Promise.all(keys.map(k => caches.delete(k)));
-  }
-  setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now()); }, 400);
+  try { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); } catch (e) {}
+  try { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); } catch (e) {}
+  setTimeout(() => { location.replace(location.pathname + '?v=' + Date.now()); }, 800);
 }
 
 async function manualUpdate() {
-  const btn = getUpdateBtn();
-  btn.disabled = true; btn.textContent = '⏳...';
+  const btn = document.getElementById('updateBtn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Cek...'; }
+  window.AWB && AWB.toast('Memeriksa update...', '', 'loading', 2000);
   try {
     const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('version.json tidak ditemukan');
     const remote = await res.json();
     const localVer = localStorage.getItem(APP_VERSION_KEY);
-    if (localVer === remote.version) {
-      btn.disabled = false; btn.textContent = '🔄 Update'; btn.style.background = '#9ca3af';
+    if (!localVer || localVer === remote.version) {
+      if (!localVer) localStorage.setItem(APP_VERSION_KEY, remote.version);
+      window.AWB && (AWB.clearUpdate(), AWB.toast('Sudah versi terbaru', 'v' + remote.version, 'success', 3000));
+      if (btn) btn.disabled = false;
       return;
     }
+    window.AWB && AWB.toast('Update ke v' + remote.version, 'Memperbarui aplikasi...', 'update', 4000);
     await performHardReset(remote.version);
   } catch (e) {
-    btn.disabled = false; btn.textContent = '🔄 Update';
+    window.AWB && AWB.toast('Gagal cek update', e.message, 'error', 4000);
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 Update'; }
   }
 }
+
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkVersion(true); });
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('SW gagal:', err));
@@ -135,15 +116,15 @@ if ('serviceWorker' in navigator) {
 
 window.addEventListener('online', () => {
   window.dispatchEvent(new Event('app-online'));
-  checkVersion();
+  checkVersion(true);
 });
 
 // EKSEKUSI LANGSUNG SAAT FILE DIBACA (Jangan tunggu DOMContentLoaded)
 autoInjectUrls();
 
 document.addEventListener('DOMContentLoaded', () => {
-  checkVersion();
-  setInterval(checkVersion, 30 * 60 * 1000);
+  checkVersion(true);
+  setInterval(() => checkVersion(true), 30 * 60 * 1000);
 
   if (document.getElementById('welcome-screen')) {
     if (isWelcomed()) showAppScreen();
