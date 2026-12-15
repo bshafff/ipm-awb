@@ -1,5 +1,5 @@
 /* AWB Apps — Service Worker v13 */
-const CACHE_NAME = 'awb-apps-v33'; // Naikkan versi agar browser memuat SW baru
+const CACHE_NAME = 'awb-apps-v34'; // Naikkan versi agar browser memuat SW baru
 
 const PRECACHE = [
   './',
