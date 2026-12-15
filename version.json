@@ -1,5 +1,5 @@
 {
-  "version": "1.7.0",
+  "version": "1.7.1",
   "released": "2026-12-15",
   "notes": "Tampilan baru ala Form Kunjungan Lebah: app bar, menu bawah, pengaturan, notifikasi toast & banner update, banner pasang aplikasi, status online/offline."
 }
