@@ -10,7 +10,7 @@
 <script src="./outbox.js"></script>
 <script src="./core.js"></script>
 <style>
-:root{--p:#ea580c;--pd:#c2410c;--bg:#f0f0ee;--card:#fff;--bd:#d8d8d0;--tx:#1a1a18;--mu:#666}
+:root{--p:var(--primary,#2d5016);--pd:var(--leaf-deep,#1f3a0e);--bg:#f0f0ee;--card:#fff;--bd:#d8d8d0;--tx:#1a1a18;--mu:#666}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5}
 .hdr{background:linear-gradient(135deg,#fb923c,#ea580c);color:#fff;text-align:center;padding:1rem;padding-top:calc(1rem + env(safe-area-inset-top))}
@@ -21,61 +21,69 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .tabs{display:flex;background:#fff;border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:40;overflow-x:auto}
 .tabs button{flex:1;min-width:85px;padding:12px 4px;border:none;background:none;font-weight:700;font-size:.78rem;color:var(--mu);border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}
 .tabs button.on{color:var(--p);border-bottom-color:var(--p)}
-.wrap{max-width:900px;margin:0 auto;padding:12px 12px 80px}
+.wrap{max-width:900px;margin:0 auto;padding:12px 12px 170px}
 .tab{display:none}.tab.on{display:block}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
 .row>div{flex:1;min-width:130px}
 label{display:block;font-size:.72rem;font-weight:700;color:var(--mu);text-transform:uppercase;margin-bottom:3px}
 input,select{width:100%;padding:.65rem;border:1.5px solid var(--bd);border-radius:10px;font-size:.95rem;background:#fff;min-height:44px}
-input:focus,select:focus{outline:none;border-color:var(--p)}
+input:focus,select:focus{outline:none;border-color:var(--p);box-shadow:0 0 0 3px rgba(45,80,22,.12)}
 .seg{display:flex;gap:6px}.seg button{flex:1;padding:.65rem;border:1.5px solid var(--bd);border-radius:10px;background:#fff;font-weight:700;cursor:pointer;min-height:44px}
 .seg button.on{background:var(--p);color:#fff;border-color:var(--p)}
 .grid{display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;align-items:center}
 .grid b{font-size:.9rem}.grid input{text-align:center;font-weight:700}
-.avg{display:flex;gap:8px;margin-top:10px}.avg div{flex:1;background:#fff7ed;border-radius:10px;padding:8px;text-align:center;font-size:.75rem;color:var(--mu)}
-.avg strong{display:block;font-size:1.3rem;color:var(--p)}
-.ms{position:relative}
-.ms-t{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:44px;padding:.65rem;border:1.5px solid var(--bd);border-radius:10px;background:#fff;font-size:.95rem;cursor:pointer;user-select:none}
-.ms-t .ar{font-size:.6rem;color:#666;transition:transform .2s}.ms.open .ms-t .ar{transform:rotate(180deg)}.ms.open .ms-t{border-color:var(--p)}
-.ms-p{position:absolute;top:calc(100% + 4px);left:0;right:0;min-width:230px;background:#fff;border:1px solid var(--bd);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.15);z-index:60;padding:10px;display:none}
-.ms.open .ms-p{display:block}
-.ms-a{display:flex;gap:8px;margin-bottom:10px}.ms-a button{flex:1;min-height:36px;padding:8px;background:#eff6ff;color:#2563eb;border:none;border-radius:8px;font-weight:700;font-size:.8rem;cursor:pointer}
-.ms-l{display:flex;flex-direction:column;gap:12px;max-height:300px;overflow-y:auto;padding:2px}
-label.ms-i{display:flex;align-items:center;gap:12px;margin:0;font-size:.92rem;font-weight:700;color:var(--tx);text-transform:none;cursor:pointer}
-.ms-i input{width:20px;height:20px;min-height:0;padding:0;flex:none;accent-color:#2563eb}
-.ms-i small{font-weight:600;color:var(--mu);font-size:.75rem}
+.avg{display:flex;gap:8px;margin-top:0}.avg div{flex:1;background:#fff;border:1px solid var(--bd);border-left:5px solid var(--p);border-radius:10px;padding:10px;text-align:left;font-size:.7rem;font-weight:700;color:var(--mu);box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.avg strong{display:block;font-size:1.15rem;font-weight:800;color:var(--p)}
 .btn{padding:.8rem 1rem;border:none;border-radius:10px;font-weight:700;font-size:.9rem;cursor:pointer;background:var(--p);color:#fff;min-height:44px}
 .btn.s{background:#e5e5e0;color:var(--tx)}.btn.d{background:#fee2e2;color:#c62828}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-bottom:10px}
-.sc{background:#fff;border:1px solid var(--bd);border-left:4px solid var(--p);border-radius:10px;padding:8px}
+.sc{background:#fff;border:1px solid var(--bd);border-left:5px solid var(--p);border-radius:10px;padding:10px 10px 8px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
 .sc small{font-size:.66rem;color:var(--mu);font-weight:700;text-transform:uppercase;display:block}
-.sc b{font-size:1.15rem;color:var(--p)}.sc i{font-size:.66rem;color:var(--mu);display:block;font-style:normal}
-.gh{font-weight:800;font-size:.85rem;border-left:4px solid var(--p);padding-left:8px;margin:12px 0 8px}
+.sc b{font-size:1.15rem;font-weight:800;color:var(--p)}.sc i{font-size:.66rem;color:var(--mu);display:block;font-style:normal}
+.gh{font-weight:800;font-size:.85rem;text-transform:uppercase;letter-spacing:.5px;border-left:4px solid var(--p);padding-left:8px;margin:14px 0 8px}
 .ch{position:relative;height:260px}
 .tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.8rem;text-align:center}
-th{background:#1f4e79;color:#fff;padding:6px 4px;position:sticky;top:0}td{padding:5px 4px;border-bottom:1px solid #eee}
-td.a{background:#eee;color:#1a56a0}tr.cl{cursor:pointer}tr.cl:hover{background:#fff7ed}td.hi{color:#c62828;font-weight:700}
+th{background:var(--leaf,#2d5016);color:#fff;padding:6px 4px;position:sticky;top:0}td{padding:5px 4px;border-bottom:1px solid #eee}
+td.a{background:var(--leaf-wash,#f3f8ec);color:var(--p);font-weight:700}tr.cl{cursor:pointer}tr.cl:hover{background:var(--leaf-wash,#f3f8ec)}td.hi{color:#c62828;font-weight:700}
 #msg{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:420px;margin:auto;background:#1f2937;color:#fff;padding:.7rem 1rem;border-radius:10px;font-size:.85rem;display:none;z-index:99}
 .mu{font-size:.78rem;color:var(--mu)}
 /* ===== tab Termometer: gaya IPM (hijau daun, kartu bulat, tombol pil) ===== */
 #tm{--lf:var(--leaf,#2d5016);--lfd:var(--leaf-deep,#1f3a0e);--lfs:var(--leaf-soft,#e6efdc);--ln:var(--line,#e1e7da);--ln2:var(--line-2,#cfd8c6);--mt:var(--muted,#66715f);--ik:var(--ink,#1b2a1d);--fn:var(--font,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif)}
-.tmc{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:10px}
+.tmc{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
 .tmh{display:flex;align-items:center;gap:12px}
 .tmi{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--lfs);color:var(--lf)}.tmi svg{width:22px;height:22px}
 .tmh h3{font-size:.98rem;font-weight:800;margin:0;color:var(--ik);word-break:break-all}.tmh p{font-size:.78rem;color:var(--mt);margin:2px 0 0}
-.tmb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--ln2);background:#fff;color:var(--lf);font:700 .92rem var(--fn);cursor:pointer}
+.tmb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 16px;border-radius:10px;border:1.5px solid var(--ln2);background:#fff;color:var(--lf);font:700 .92rem var(--fn);cursor:pointer}
 .tmb svg{width:20px;height:20px}.tmb.p{background:var(--lf);color:#fff;border-color:transparent}.tmb:active{filter:brightness(.95)}.tmb:disabled{opacity:.55;cursor:default}
 .tmr{display:flex;gap:8px;margin-top:12px}.tmr>*{flex:1}
 .tmv{font-size:1.8rem;font-weight:800;color:var(--lfd);margin:12px 0 2px;letter-spacing:-.5px}
 .tmm{font-size:.78rem;color:var(--mt)}
-.tmgh{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tmgh select{flex:1;min-height:44px;border:1.5px solid var(--ln2);border-radius:99px;background:#fff;color:var(--mt);font:700 .85rem var(--fn);padding:0 14px}.tmgh.need select{border-color:var(--gold,#b8893b)}.tmgh button{flex:1 1 40%;min-height:44px;border:1.5px solid var(--ln2);border-radius:99px;background:#fff;color:var(--mt);font:700 .85rem var(--fn);cursor:pointer}
+.tmgh{display:flex;gap:6px;margin-top:12px}.tmgh button{flex:1;min-height:44px;border:1.5px solid var(--ln2);border-radius:10px;background:#fff;color:var(--mt);font:700 .85rem var(--fn);cursor:pointer}
 .tmgh button.on{background:var(--lfs);border-color:var(--lf);color:var(--lfd)}.tmgh.need button{border-color:var(--gold,#b8893b)}
 .tmd{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;margin:2px 6px 0 0;background:#eef1ea;color:var(--mt)}.tmd::before{content:'';width:8px;height:8px;border-radius:50%;background:#aeb8a4}
 .tmd.on{background:var(--ok-soft,#dcfce7);color:#166534}.tmd.on::before{background:var(--ok,#16a34a)}.tmd.kn{background:var(--blue-soft,#e8effd);color:#1d4ed8}.tmd.kn::before{display:none}
 .tmx{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:.78rem;font-weight:600;color:var(--mt);text-transform:none}.tmx input{width:auto;min-height:0}
 .tmlk{background:none;border:0;color:#9b1c1c;font:600 .78rem var(--fn);padding:8px 4px;cursor:pointer}
 .tmempty{text-align:center;padding:26px 16px;color:var(--mt);font-size:.85rem}.tmempty .tmi{margin:0 auto 10px;width:56px;height:56px;border-radius:50%}
+/* ===== samakan dengan menu HPT/Pestisida: kartu per jam, stepper, bar aksi, langkah import ===== */
+.hcard{background:#fff;border:1px solid var(--bd);border-radius:12px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.hhead{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:.8rem 1rem;background:var(--leaf-wash,#f3f8ec);border-bottom:1px solid var(--bd)}
+.hname{font-weight:700;font-size:.95rem}.hval{font-weight:800;font-size:.95rem;color:var(--p)}
+.hbody{padding:1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.875rem}
+.ig label{font-size:.8rem;font-weight:600;color:var(--mu);text-transform:none;margin-bottom:6px}
+.nw{display:flex;align-items:center;gap:.4rem}.nw input{flex:1;min-width:0;text-align:center;font-weight:700;padding:.75rem .25rem}
+.stp{width:40px;height:40px;border-radius:8px;background:var(--p);color:#fff;font-size:1.2rem;font-weight:700;border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;touch-action:manipulation}.stp:active{background:var(--pd);transform:scale(.95)}
+.button-bar{position:fixed;left:0;right:0;bottom:calc(var(--nav-h,64px) + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem;padding:.75rem;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--bd);z-index:50}
+.btn-bar{padding:.75rem .5rem;border-radius:10px;border:none;font-size:.85rem;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:center;gap:4px}.btn-bar:active{transform:scale(.97)}
+.btn-bar.pr{background:var(--p);color:#fff}.btn-bar.sc2{background:#f5f5f3;color:var(--tx);border:1px solid var(--bd)}.btn-bar.dg{background:#ffebee;color:#c62828;border:1px solid #ffcdd2}
+@media(min-width:900px){.button-bar{left:50%;right:auto;transform:translateX(-50%);width:560px;bottom:calc(var(--nav-h,64px) + 28px);border:1px solid var(--bd);border-radius:16px}}
+.istep{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--bd)}.istep:last-child{border-bottom:none}
+.snum{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--p);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.sbody{flex:1;min-width:0}.sbody h4{font-size:.9rem;margin-bottom:4px}.sbody p{font-size:.75rem;color:var(--mu);margin-bottom:8px}
+.dls{display:flex;gap:8px;flex-wrap:wrap}.btn-dl{background:var(--leaf-soft,#e6efdc);color:var(--leaf-deep,#1f3a0e);border:none;padding:10px 14px;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer}.btn-dl:active{transform:scale(.97)}
+.uz{display:block;border:2px dashed var(--p);border-radius:10px;padding:22px 16px;text-align:center;cursor:pointer;background:var(--leaf-wash,#f3f8ec);margin-top:10px;text-transform:none;margin-bottom:0}
+.uz .ic{font-size:2rem;margin-bottom:6px}.uz .ut{font-weight:700;font-size:.9rem;color:var(--pd)}.uz .us{font-size:.75rem;color:var(--mu);margin-top:4px;font-weight:400}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="./awb-ui.css">
 <link rel="manifest" href="./manifest.json">
@@ -107,24 +115,16 @@ td.a{background:#eee;color:#1a56a0}tr.cl{cursor:pointer}tr.cl:hover{background:#
       <div><label>Tanggal</label><input type="date" id="inDate" onchange="loadForm()"></div>
     </div>
   </div>
-  <div class="card">
-    <div class="grid"><span></span><label style="text-align:center;margin:0">Suhu (°C)</label><label style="text-align:center;margin:0">RH (%)</label></div>
-    <div class="grid" id="inGrid" style="margin-top:6px"></div>
-    <div class="avg"><div>Rata-rata Suhu<strong id="aT">-</strong></div><div>Rata-rata RH<strong id="aR">-</strong></div><div>Hari<strong id="aH" style="font-size:1.05rem">-</strong></div></div>
-    <div class="row" style="margin-top:12px"><div><button class="btn" style="width:100%" onclick="save()">💾 Simpan</button></div><div><button class="btn d" style="width:100%" onclick="del()">🗑️ Hapus</button></div></div>
-  </div>
+  <div id="inGrid"></div>
+  <div class="avg"><div>Rata-rata Suhu<strong id="aT">-</strong></div><div>Rata-rata RH<strong id="aR">-</strong></div><div>Hari<strong id="aH" style="font-size:1rem">-</strong></div></div>
 </div>
 
 <div class="tab" id="db">
   <div class="card">
     <div class="row">
-      <div><label>Greenhouse</label><select id="dbGH" onchange="renderDB()"></select></div>
+      <div><label>Greenhouse</label><select id="dbGH" onchange="renderDB()"><option value="GH1">GH 1</option><option value="GH2">GH 2</option><option value="ALL">Bandingkan GH 1 & GH 2</option></select></div>
       <div><label>Bulan</label><input type="month" id="dbMonth" onchange="fillWeeks(true)"></div>
       <div><label>Minggu ke</label><select id="dbWeek" onchange="renderDB()"></select></div>
-      <div class="ms" id="hMs"><label>Jam (pilih multi)</label>
-        <div class="ms-t" onclick="toggleHMs(event)"><span id="hMsT">Semua jam terpilih</span><span class="ar">▼</span></div>
-        <div class="ms-p" onclick="event.stopPropagation()"><div class="ms-a"><button type="button" onclick="selH(true)">Pilih Semua</button><button type="button" onclick="selH(false)">Hapus Semua</button></div><div class="ms-l" id="hMsL"></div></div>
-      </div>
     </div>
     <p class="mu" style="margin-top:6px">Minggu dihitung Senin–Minggu; minggu 1 = minggu yang memuat tanggal 1.</p>
   </div>
@@ -137,7 +137,7 @@ td.a{background:#eee;color:#1a56a0}tr.cl{cursor:pointer}tr.cl:hover{background:#
 
 <div class="tab" id="dt">
   <div class="card"><div class="row">
-    <div><label>Greenhouse</label><select id="dtGH" onchange="renderTable()"></select></div>
+    <div><label>Greenhouse</label><select id="dtGH" onchange="renderTable()"><option value="GH1">GH 1</option><option value="GH2">GH 2</option></select></div>
     <div><label>Bulan</label><input type="month" id="dtMonth" onchange="renderTable()"></div>
   </div><p class="mu" style="margin-top:6px">Tap baris untuk mengedit. Merah = RH ≥ 85% atau suhu ≥ 30°C.</p></div>
   <div class="card tw" id="dtTable"></div>
@@ -154,7 +154,7 @@ td.a{background:#eee;color:#1a56a0}tr.cl{cursor:pointer}tr.cl:hover{background:#
   <div id="tmList"></div>
   <div class="tmc">
     <button class="tmb" onclick="TM.resend()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.6 12 3.5 3.5 0 0 0 6 19z"/></svg> Kirim ulang ke Sheet</button>
-    <p class="tmm" style="margin-top:10px">Pembacaan tiap 3 jam (06, 09, 12, 15, 18, 21, 00, 03) masuk ke tab sesuai lokasi alat (GH1 Valve 1 dst). Tab GH1 dan GH2 = rata-rata semua valve di GH itu. Jam 00 dan 03 dicatat di baris hari sebelumnya. Semua pembacaan alat juga dicadangkan ke tab Data Lengkap.</p>
+    <p class="tmm" style="margin-top:10px">Pembacaan jam 06, 09, 12, dan 15 masuk ke tab GH1/GH2 sesuai GH alat (beberapa alat dalam satu GH dirata-ratakan). Semua pembacaan alat juga dicadangkan ke tab Data Lengkap.</p>
     <p class="tmm" id="tmQ" style="margin-top:6px;font-weight:700"></p>
   </div>
   <a class="tmc tmh" href="https://term.agriwangiberry.my.id/flasher/TelinkMiFlasher.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="tmi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div><div><h3>Flash alat baru</h3><p>Untuk alat yang masih firmware bawaan Xiaomi</p></div></a>
@@ -162,29 +162,29 @@ td.a{background:#eee;color:#1a56a0}tr.cl{cursor:pointer}tr.cl:hover{background:#
 
 <div class="tab" id="im">
   <div class="card">
-    <p class="mu" style="margin-bottom:8px">Upload Excel/CSV dengan kolom seperti Google Sheet. Tab bernama GH1 / GH2 di dalam file otomatis dikenali.</p>
-    <div class="row"><div><label>Untuk greenhouse (jika tab tidak bernama GH1/GH2)</label><select id="imGH"><option>GH1</option><option>GH2</option></select></div>
-    <div><label>File</label><input type="file" id="imFile" accept=".xlsx,.xls,.csv" onchange="readFile(this.files[0])"></div></div>
-    <div class="row" style="margin-top:10px"><div><button class="btn s" style="width:100%" onclick="tpl(false)">📄 Template Excel (GH1 + GH2)</button></div><div><button class="btn s" style="width:100%" onclick="tpl(true)">📄 Template CSV</button></div></div>
-    <div id="imPrev" style="margin-top:10px"></div>
-    <button class="btn" id="imBtn" style="display:none;width:100%;margin-top:8px" onclick="runImport()">🚀 Import</button>
+    <div class="istep"><div class="snum">1</div><div class="sbody"><h4>Siapkan file</h4><p>Pakai template dengan kolom seperti Google Sheet. Tab bernama GH1 / GH2 di dalam file otomatis dikenali.</p><div class="dls"><button class="btn-dl" onclick="tpl(false)">📄 Template Excel (GH1 + GH2)</button><button class="btn-dl" onclick="tpl(true)">📄 Template CSV</button></div></div></div>
+    <div class="istep"><div class="snum">2</div><div class="sbody"><h4>Pilih file</h4><p>Pilihan greenhouse di bawah dipakai kalau tab di file tidak bernama GH1/GH2.</p><select id="imGH"><option>GH1</option><option>GH2</option></select>
+      <label class="uz" for="imFile"><div class="ic">📥</div><div class="ut">Ketuk untuk memilih file</div><div class="us" id="imName">Excel (.xlsx, .xls) atau CSV</div></label>
+      <input type="file" id="imFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="$('imName').textContent=this.files[0]?this.files[0].name:'Excel (.xlsx, .xls) atau CSV';readFile(this.files[0])"></div></div>
+    <div class="istep"><div class="snum">3</div><div class="sbody"><h4>Cek lalu import</h4><div id="imPrev"></div><button class="btn" id="imBtn" style="display:none;width:100%;margin-top:8px" onclick="runImport()">🚀 Import ke Google Sheets</button></div></div>
   </div>
 </div>
+</div>
+<div class="button-bar" id="actBar">
+  <button class="btn-bar sc2" onclick="clearF()">🧹 Bersihkan</button>
+  <button class="btn-bar dg" onclick="del()">🗑️ Hapus</button>
+  <button class="btn-bar pr" onclick="save()">✓ Simpan</button>
 </div>
 <div id="msg"></div>
 
 <script>
-const HOURS=['06','09','12','15','18','21','00','03'], KEYS=[], HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const HOURS=['06','09','12','15'], KEYS=[], HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const BLNMAP={jan:1,feb:2,mar:3,apr:4,mei:5,may:5,jun:6,jul:7,agu:8,ags:8,agt:8,aug:8,sep:9,okt:10,oct:10,nov:11,des:12,dec:12};
-const RH_HI=85, T_HI=30, AREAS=['GH1','GH2'],
-LOKGRP=[['Greenhouse 1',['GH1 Valve 1','GH1 Valve 2','GH1 Valve 3']],['Greenhouse 2',['GH2 Valve 1','GH2 Valve 2','GH2 Valve 3']],['Prosesing',['Prosesing Room','Chiller Room']],['Kantor',['Kantor']]],
-LOKS=[].concat(...LOKGRP.map(x=>x[1])), TABSALL=AREAS.concat(LOKS),
-COL={GH1:'#378add',GH2:'#16a34a','GH1 Valve 1':'#1d4ed8','GH1 Valve 2':'#3b82f6','GH1 Valve 3':'#93c5fd','GH2 Valve 1':'#15803d','GH2 Valve 2':'#22c55e','GH2 Valve 3':'#86efac','Prosesing Room':'#d97706','Chiller Room':'#0891b2',Kantor:'#7c3aed'};
+const RH_HI=85, T_HI=30, COL={GH1:'#378add',GH2:'#16a34a'};
 HOURS.forEach(h=>KEYS.push('t'+h,'rh'+h));
 let url=localStorage.getItem('suhu_url')||'';
 let DATA=JSON.parse(localStorage.getItem('suhu_cache')||'{"GH1":{},"GH2":{}}');
-TABSALL.forEach(g=>{if(!DATA[g])DATA[g]={}});
 let gh='GH1', charts={}, parsed=[];
 const $=id=>document.getElementById(id);
 
@@ -197,8 +197,10 @@ const nv=v=>(v===''||v==null||isNaN(v))?null:+v;
 const mean=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
 const f1=v=>v==null?'-':v.toFixed(1).replace('.',',');
 const rAvg=(r,p)=>mean(HOURS.map(h=>nv(r[p+h])));
-function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',2600)}
-function tab(id,b){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(id=='db')renderDB();if(id=='dt')renderTable();if(id=='tm')TM.render()}
+function toast(t){
+  if(window.AWB&&AWB.toast){const ok=/^✓/.test(t),bad=/^(Gagal|Belum|📴)/.test(t);AWB.toast(String(t).replace(/^(✓|📴)\s*/,''),'',ok?'success':bad?'error':'update',3200);return}
+  const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',2600)}
+function tab(id,b){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(id=='db')renderDB();if(id=='dt')renderTable();if(id=='tm')TM.render();$('actBar').style.display=id=='in'?'grid':'none'}
 function cache(){localStorage.setItem('suhu_cache',JSON.stringify(DATA))}
 
 function connect(){
@@ -215,22 +217,32 @@ function upd(){$('cbtn').textContent=url?'✓ Terhubung':'☁️ Connect Sheets'
 async function load(){
   if(!url)return toast('Belum connect ke Sheets (data lokal)');
   try{const j=await (await fetch(url)).json();
-    TABSALL.forEach(g=>{DATA[g]={};(j[g]||[]).forEach(r=>DATA[g][r.tanggal]=r)});
-    Outbox.pending().forEach(it=>{if(!DATA[it.gh])return;if(it.action==='delete')delete DATA[it.gh][it.tanggal];else DATA[it.gh][it.tanggal]=it});cache();refresh();try{TM.applyAlat(j.alat||{})}catch(_){}toast('✓ Data dimuat')}catch(e){toast('Gagal memuat (offline?) — pakai data lokal')}
+    ['GH1','GH2'].forEach(g=>{DATA[g]={};(j[g]||[]).forEach(r=>DATA[g][r.tanggal]=r)});
+    Outbox.pending().forEach(it=>{if(!DATA[it.gh])return;if(it.action==='delete')delete DATA[it.gh][it.tanggal];else DATA[it.gh][it.tanggal]=it});cache();refresh();toast('✓ Data dimuat')}catch(e){toast('Gagal memuat (offline?) — pakai data lokal')}
 }
 async function post(o){if(!url)return false;try{const c=new AbortController();setTimeout(()=>c.abort(),20000);await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o),signal:c.signal});return true}catch(e){return false}}
 function refresh(){loadForm();if($('db').classList.contains('on'))renderDB();if($('dt').classList.contains('on'))renderTable()}
 
 function setGH(g){gh=g;document.querySelectorAll('#inGH button').forEach((b,i)=>b.classList.toggle('on',['GH1','GH2'][i]==g));loadForm()}
 function initForm(){
-  $('inGrid').innerHTML=HOURS.map(h=>`<b>${h}:00</b><input type="number" step="0.1" inputmode="decimal" id="t${h}" oninput="prev()"><input type="number" step="0.1" inputmode="decimal" id="rh${h}" oninput="prev()">`).join('');
+  const IC={'06':'🌅','09':'☀️','12':'🌞','15':'🌤️'};
+  $('inGrid').innerHTML=HOURS.map(h=>`<div class="hcard"><div class="hhead"><span class="hname">${IC[h]} Jam ${h}:00</span><span class="hval" id="sv${h}">-</span></div><div class="hbody">
+    <div class="ig"><label>Suhu (°C)</label><div class="nw"><button type="button" class="stp" onclick="stp('t${h}',-0.1)">−</button><input type="number" step="0.1" inputmode="decimal" id="t${h}" oninput="prev()"><button type="button" class="stp" onclick="stp('t${h}',0.1)">+</button></div></div>
+    <div class="ig"><label>RH (%)</label><div class="nw"><button type="button" class="stp" onclick="stp('rh${h}',-1)">−</button><input type="number" step="0.1" inputmode="decimal" id="rh${h}" oninput="prev()"><button type="button" class="stp" onclick="stp('rh${h}',1)">+</button></div></div></div></div>`).join('');
 }
+function stp(id,d){
+  const e=$(id),rh=id.startsWith('rh');let v;
+  if(e.value===''){const xs=KEYS.filter(k=>k.startsWith('rh')===rh&&$(k).value!=='').map(k=>+$(k).value);v=xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:(rh?80:22)}
+  else v=+e.value+d;
+  v=Math.round(v*10)/10||0;if(rh)v=Math.min(100,Math.max(0,v));e.value=v;prev();
+}
+function clearF(){KEYS.forEach(k=>$(k).value='');prev()}
 function loadForm(){
   const d=$('inDate').value, r=DATA[gh][d]||{};
   KEYS.forEach(k=>$(k).value=r[k]==null?'':r[k]);prev();
 }
 function formRec(){const r={gh,tanggal:$('inDate').value};KEYS.forEach(k=>r[k]=$(k).value===''?'':+$(k).value);return r}
-function prev(){const r=formRec();$('aT').textContent=f1(rAvg(r,'t'));$('aR').textContent=f1(rAvg(r,'rh'));$('aH').textContent=r.tanggal?hari(r.tanggal):'-'}
+function prev(){HOURS.forEach(h=>{const t=$('t'+h).value,r=$('rh'+h).value;$('sv'+h).textContent=t===''&&r===''?'-':(t===''?'–':f1(+t)+'°C')+' · '+(r===''?'–':f1(+r)+'%')});const r=formRec();$('aT').textContent=f1(rAvg(r,'t'));$('aR').textContent=f1(rAvg(r,'rh'));$('aH').textContent=r.tanggal?hari(r.tanggal):'-'}
 async function save(){
   const r=formRec();if(!r.tanggal)return toast('Pilih tanggal dulu');
   if(KEYS.every(k=>r[k]===''))return toast('Isi minimal satu pembacaan');
@@ -262,31 +274,18 @@ function period(){
   const out=[];for(let t=a;t<=b;t+=864e5)out.push(iso(t));return out;
 }
 
-let HSEL=(()=>{try{const a=JSON.parse(localStorage.getItem('suhu_hsel'));if(Array.isArray(a))return new Set(a.filter(h=>HOURS.includes(h)))}catch(_){}return new Set(HOURS)})();
-const SELH=()=>HOURS.filter(h=>HSEL.has(h));
-const hAvg=(r,p)=>mean(SELH().map(h=>nv(r[p+h])));
-function drawH(){
-  $('hMsL').innerHTML=HOURS.map(h=>`<label class="ms-i"><input type="checkbox" value="${h}"${HSEL.has(h)?' checked':''} onchange="chH(this)"><span>${h}:00${h==='00'||h==='03'?' <small>(malam / dini hari)</small>':''}</span></label>`).join('');
-  txtH();
-}
-function txtH(){const a=SELH();$('hMsT').textContent=a.length===HOURS.length?'Semua jam terpilih':!a.length?'Pilih jam':a.length<=3?a.map(h=>h+':00').join(', '):a.length+' jam terpilih'}
-function toggleHMs(e){e.stopPropagation();$('hMs').classList.toggle('open')}
-document.addEventListener('click',e=>{const m=$('hMs');if(m&&!m.contains(e.target))m.classList.remove('open')});
-function saveH(){localStorage.setItem('suhu_hsel',JSON.stringify([...HSEL]));txtH();renderDB()}
-function chH(el){el.checked?HSEL.add(el.value):HSEL.delete(el.value);saveH()}
-function selH(all){HSEL=new Set(all?HOURS:[]);drawH();saveH()}
 function stats(g,days){
   const recs=days.map(d=>DATA[g][d]).filter(Boolean);
-  const T=[],R=[];recs.forEach(r=>SELH().forEach(h=>{const t=nv(r['t'+h]),rh=nv(r['rh'+h]);if(t!=null)T.push({v:t,d:r.tanggal,h});if(rh!=null)R.push({v:rh,d:r.tanggal,h})}));
+  const T=[],R=[];recs.forEach(r=>HOURS.forEach(h=>{const t=nv(r['t'+h]),rh=nv(r['rh'+h]);if(t!=null)T.push({v:t,d:r.tanggal,h});if(rh!=null)R.push({v:rh,d:r.tanggal,h})}));
   const ex=(a,f)=>a.length?a.reduce((x,y)=>f(y.v,x.v)?y:x):null;
-  return{n:recs.length,aT:mean(recs.map(r=>hAvg(r,'t'))),aR:mean(recs.map(r=>hAvg(r,'rh'))),maxT:ex(T,(a,b)=>a>b),minT:ex(T,(a,b)=>a<b),maxR:ex(R,(a,b)=>a>b),minR:ex(R,(a,b)=>a<b),hiR:R.filter(x=>x.v>=RH_HI).length,hiT:T.filter(x=>x.v>=T_HI).length};
+  return{n:recs.length,aT:mean(recs.map(r=>rAvg(r,'t'))),aR:mean(recs.map(r=>rAvg(r,'rh'))),maxT:ex(T,(a,b)=>a>b),minT:ex(T,(a,b)=>a<b),maxR:ex(R,(a,b)=>a>b),minR:ex(R,(a,b)=>a<b),hiR:R.filter(x=>x.v>=RH_HI).length,hiT:T.filter(x=>x.v>=T_HI).length};
 }
 function renderDB(){
   if(!$('dbMonth').value)return;
-  const days=period(), sel=$('dbGH').value, ghs=sel=='ALL'?['GH1','GH2']:[sel], hs=SELH();
+  const days=period(), sel=$('dbGH').value, ghs=sel=='ALL'?['GH1','GH2']:[sel];
   const ref=x=>x?`<i>${dLbl(U(x.d))} · ${x.h}:00</i>`:'';
   $('dbCards').innerHTML=ghs.map(g=>{const s=stats(g,days);
-    return `<div class="gh" style="border-color:${COL[g]}">${g.replace('GH','GH ')} · ${s.n}/${days.length} hari terisi${hs.length<HOURS.length?' · jam '+(hs.join(', ')||'-'):''}</div><div class="cards">
+    return `<div class="gh" style="border-color:${COL[g]}">${g.replace('GH','GH ')} · ${s.n}/${days.length} hari terisi</div><div class="cards">
     <div class="sc"><small>Rata² Suhu</small><b>${f1(s.aT)}°C</b></div>
     <div class="sc"><small>Suhu Maks</small><b>${f1(s.maxT&&s.maxT.v)}°C</b>${ref(s.maxT)}</div>
     <div class="sc"><small>Suhu Min</small><b>${f1(s.minT&&s.minT.v)}°C</b>${ref(s.minT)}</div>
@@ -297,14 +296,14 @@ function renderDB(){
     <div class="sc"><small>Suhu ≥ ${T_HI}°C</small><b>${s.hiT}×</b><i>pembacaan</i></div></div>`}).join('');
   const labels=days.map(d=>dLbl(U(d)));
   const daily=p=>{
-    if(ghs.length>1)return ghs.map(g=>({label:g,data:days.map(d=>DATA[g][d]?hAvg(DATA[g][d],p):null),borderColor:COL[g],backgroundColor:COL[g],tension:.25,borderWidth:2.5}));
-    const g=ghs[0],cs=['#6366f1','#f59e0b','#ef4444','#0ea5e9','#10b981','#8b5cf6','#475569','#ec4899'];
-    const ls=hs.map(h=>({label:h+':00',data:days.map(d=>DATA[g][d]?nv(DATA[g][d][p+h]):null),borderColor:cs[HOURS.indexOf(h)],backgroundColor:cs[HOURS.indexOf(h)],borderWidth:1.2,pointRadius:2,tension:.25}));
-    return hs.length>1?ls.concat([{label:'Rata-rata',data:days.map(d=>DATA[g][d]?hAvg(DATA[g][d],p):null),borderColor:'#111',backgroundColor:'#111',borderWidth:3,tension:.25}]):ls;
+    if(ghs.length>1)return ghs.map(g=>({label:g,data:days.map(d=>DATA[g][d]?rAvg(DATA[g][d],p):null),borderColor:COL[g],backgroundColor:COL[g],tension:.25,borderWidth:2.5}));
+    const g=ghs[0],cs=['#6366f1','#f59e0b','#ef4444','#0ea5e9'];
+    return HOURS.map((h,i)=>({label:h+':00',data:days.map(d=>DATA[g][d]?nv(DATA[g][d][p+h]):null),borderColor:cs[i],backgroundColor:cs[i],borderWidth:1.2,pointRadius:2,tension:.25}))
+      .concat([{label:'Rata-rata',data:days.map(d=>DATA[g][d]?rAvg(DATA[g][d],p):null),borderColor:'#111',backgroundColor:'#111',borderWidth:3,tension:.25}]);
   };
-  const hourly=p=>ghs.map(g=>({label:g,backgroundColor:COL[g],data:hs.map(h=>mean(days.map(d=>DATA[g][d]?nv(DATA[g][d][p+h]):null)))}));
+  const hourly=p=>ghs.map(g=>({label:g,backgroundColor:COL[g],data:HOURS.map(h=>mean(days.map(d=>DATA[g][d]?nv(DATA[g][d][p+h]):null)))}));
   mk('c1','line',labels,daily('t'));mk('c2','line',labels,daily('rh'));
-  mk('c3','bar',hs.map(h=>h+':00'),hourly('t'));mk('c4','bar',hs.map(h=>h+':00'),hourly('rh'));
+  mk('c3','bar',HOURS.map(h=>h+':00'),hourly('t'));mk('c4','bar',HOURS.map(h=>h+':00'),hourly('rh'));
 }
 function mk(id,type,labels,datasets){
   if(charts[id])charts[id].destroy();
@@ -382,8 +381,7 @@ function tpl(csv){
 
 /* ===== Termometer Bluetooth -> Sheet (rata-rata per GH, jam 06/09/12/15) ===== */
 const TM=(()=>{
-const SVC='00001f10-0000-1000-8000-00805f9b34fb',CHR='00001f1f-0000-1000-8000-00805f9b34fb',SLOTS=[6,9,12,15,18,21,0,3];
-const rowD=(d,j)=>{if(+j>=6)return d;const p=d.split('-'),x=new Date(+p[0],+p[1]-1,+p[2]-1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+const SVC='00001f10-0000-1000-8000-00805f9b34fb',CHR='00001f1f-0000-1000-8000-00805f9b34fb',SLOTS=[6,9,12,15];
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}};
 let devs=ld('tm_devs',{}),raw=ld('tm_raw',{}),sent=ld('tm_sent',{}),qfull=ld('tm_full',[]);
 const persist=()=>{localStorage.setItem('tm_devs',JSON.stringify(devs));localStorage.setItem('tm_raw',JSON.stringify(raw));localStorage.setItem('tm_sent',JSON.stringify(sent));localStorage.setItem('tm_full',JSON.stringify(qfull))};
@@ -400,7 +398,7 @@ const vtxt=(c,h)=>f1(c)+'°C · '+f1(h)+'% RH';
 // ambil 1 pembacaan terdekat (maks 20 menit) untuk tiap jam 06/09/12/15
 function slotsOf(rs){
   const last=rs.length?rs[rs.length-1][0]:0,best={};
-  for(const [t,c,h] of rs){const x=new Date(t*1000);for(const H of SLOTS)for(const o of [0,1]){const sl=new Date(x.getFullYear(),x.getMonth(),x.getDate()+o,H).getTime()/1000,dd=Math.abs(t-sl);if(dd<=1200&&(!best[sl]||dd<best[sl].dd))best[sl]={dd,c,h,H,sl}}}
+  for(const [t,c,h] of rs){const x=new Date(t*1000);for(const H of SLOTS){const sl=new Date(x.getFullYear(),x.getMonth(),x.getDate(),H).getTime()/1000,dd=Math.abs(t-sl);if(dd<=1200&&(!best[sl]||dd<best[sl].dd))best[sl]={dd,c,h,H,sl}}}
   return Object.values(best).filter(b=>last>=b.sl+900).map(b=>({tanggal:ymdT(b.sl),jam:b.H,c:b.c,h:b.h}));
 }
 function buildRows(){
@@ -411,10 +409,9 @@ function buildRows(){
 // tampilkan langsung di Dashboard/Data (rata-rata alat di HP ini)
 function applyLocal(rows){
   const acc={};
-  const add=(tg,r)=>{const d=rowD(r.tanggal,r.jam),k=tg+'|'+d,a=acc[k]=acc[k]||{gh:tg,tanggal:d,h:{}},s=a.h[r.jam]=a.h[r.jam]||{t:[],r:[]};s.t.push(r.suhu);s.r.push(r.rh)};
-  for(const r of rows){add(r.gh,r);const m=String(r.gh).match(/^(GH[12])\b/);if(m&&m[1]!==r.gh)add(m[1],r)}
+  for(const r of rows){const a=acc[r.gh+'|'+r.tanggal]=acc[r.gh+'|'+r.tanggal]||{gh:r.gh,tanggal:r.tanggal,h:{}},s=a.h[r.jam]=a.h[r.jam]||{t:[],r:[]};s.t.push(r.suhu);s.r.push(r.rh)}
   const ks=Object.keys(acc);
-  for(const k of ks){const a=acc[k];if(!DATA[a.gh])DATA[a.gh]={};const rec=DATA[a.gh][a.tanggal]||{gh:a.gh,tanggal:a.tanggal};
+  for(const k of ks){const a=acc[k],rec=DATA[a.gh][a.tanggal]||{gh:a.gh,tanggal:a.tanggal};
     for(const H in a.h){const hh=p2(H);rec['t'+hh]=r1(mean(a.h[H].t));rec['rh'+hh]=r1(mean(a.h[H].r))}
     KEYS.forEach(x=>{if(rec[x]===undefined)rec[x]=''});DATA[a.gh][a.tanggal]=rec}
   if(ks.length){cache();refresh()}
@@ -518,8 +515,8 @@ async function pull(devArg){
     persist();
     let m=rows.length?`${name}: ${rows.length} data baru.`:`${name}: tidak ada data baru.`;
     if(fut)m+=` ${fut} data berwaktu masa depan diabaikan (jam alat pernah kacau).`;
-    if(!devs[name].gh)m+=' Pilih lokasi alat ini supaya datanya masuk ke Sheet.';
-    else{const k=await sendSheet();m+=k>0?` ${k} pembacaan terjadwal dikirim ke Sheet.`:k<0?' Belum connect ke Sheets, data tersimpan di HP.':' Semua data sudah terkirim ke Sheet.'}
+    if(!devs[name].gh)m+=' Pilih GH untuk alat ini supaya datanya masuk ke Sheet.';
+    else{const k=await sendSheet();m+=k>0?` ${k} pembacaan jam 06/09/12/15 dikirim ke Sheet.`:k<0?' Belum connect ke Sheets, data tersimpan di HP.':' Semua data sudah terkirim ke Sheet.'}
     const kf=await sendFull();
     if(kf>0)m+=` ${kf} data lengkap dicadangkan ke Sheet.`;else if(kf<0&&qfull.length)m+=` ${qfull.length} data lengkap menunggu dikirim (Sheet belum terhubung atau offline).`;
     m+=' Alat tetap tersambung.';
@@ -537,25 +534,6 @@ function updLive(n){
   document.querySelectorAll('[data-val]').forEach(e=>{if(e.dataset.val===n&&l)e.textContent=vtxt(l.c,l.h)});
   document.querySelectorAll('[data-lvs]').forEach(e=>{if(e.dataset.lvs===n)e.textContent=l?`Langsung dari alat · ${l.b} mV · ${Math.max(0,Math.round((Date.now()-l.t)/1000))} detik lalu`:'Menunggu data langsung dari alat...'});
 }
-function lokOpts(cur){
-  let h=`<option value=""${cur?'':' selected'}>Pilih lokasi alat...</option>`;
-  if(cur&&LOKS.indexOf(cur)<0)h+=`<option value="${esc(cur)}" selected>${esc(cur)} (lama, pilih valve)</option>`;
-  for(const [t,a] of LOKGRP)h+=`<optgroup label="${t}">`+a.map(x=>`<option value="${x}"${x===cur?' selected':''}>${x}</option>`).join('')+'</optgroup>';
-  return h;
-}
-function setLok(n,g){
-  if(!devs[n])return;devs[n].gh=g;persist();render();
-  const it={action:'alat',rows:[{perangkat:n,lokasi:g}]};
-  if(url)post(it).then(ok=>{if(!ok&&window.Outbox)Outbox.add(it)});
-  if(!g)return;
-  sendSheet().then(k=>msg(k>0?`${n} masuk ${g}. ${k} pembacaan dikirim ke Sheet.`:k<0?'Belum connect ke Sheets, data tersimpan di HP.':`${n} masuk ${g}.`,'s'));
-}
-function applyAlat(al){
-  const pend=(window.Outbox?Outbox.pending():[]).filter(it=>it.action==='alat'||it.action==='alat_del').map(it=>it.action==='alat'?it.rows[0].perangkat:it.perangkat);
-  let ch=0;
-  for(const n in al){if(pend.indexOf(n)>=0)continue;if(!devs[n]){devs[n]={id:'',gh:al[n]};ch++}else if(devs[n].gh!==al[n]){devs[n].gh=al[n];ch++}}
-  if(ch){persist();render()}
-}
 function render(){
   const el=$('tmList');if(!el)return;
   const cl=$('tmCloud');if(cl)cl.innerHTML=url?'<span class="awb-conn" style="font-size:.78rem">☁ Sheets terhubung</span>':'<span class="awb-conn off" style="font-size:.78rem">Belum connect Sheets, data hanya tersimpan di HP</span>';
@@ -568,40 +546,34 @@ function render(){
     return `<div class="tmc"><div class="tmh"><div class="tmi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div><div style="flex:1;min-width:0"><h3>${E}</h3><div>${on?'<span class="tmd on">Tersambung</span>':'<span class="tmd">Terputus</span>'}${kn&&!on?'<span class="tmd kn">Alat dikenal</span>':''}</div></div></div>
       <div class="tmv" data-val="${E}">${lv?vtxt(lv.c,lv.h):lt?vtxt(lt[1],lt[2]):'-'}</div>
       <div class="tmm" data-lvs="${E}">${on?(lv?`Langsung dari alat · ${lv.b} mV · ${Math.max(0,Math.round((Date.now()-lv.t)/1000))} detik lalu`:'Menunggu data langsung dari alat...'):lt?'Pembacaan terakhir '+fmtT(lt[0]):'Belum ada data'}</div>
-      <div class="tmgh${d.gh?'':' need'}"><select data-a="gh" data-n="${E}">${lokOpts(d.gh)}</select></div>
-      ${d.gh?'':'<div class="tmm" style="margin-top:6px">Pilih lokasi supaya data alat ini masuk ke Sheet.</div>'}
+      <div class="tmgh${d.gh?'':' need'}"><button data-a="gh" data-g="GH1" data-n="${E}" class="${d.gh==='GH1'?'on':''}">GH 1</button><button data-a="gh" data-g="GH2" data-n="${E}" class="${d.gh==='GH2'?'on':''}">GH 2</button></div>
+      ${d.gh?'':'<div class="tmm" style="margin-top:6px">Pilih GH supaya data alat ini masuk ke Sheet.</div>'}
       <div class="tmr">${act}</div>
-      <div style="text-align:right;margin-top:4px"><button class="tmlk" data-a="reread" data-n="${E}" style="color:var(--mt)">Ambil ulang semua dari alat</button><button class="tmlk" data-a="forget" data-n="${E}">Lupakan alat ini</button></div></div>`}).join('')
+      <div style="text-align:right;margin-top:4px"><button class="tmlk" data-a="forget" data-n="${E}">Lupakan alat ini</button></div></div>`}).join('')
     :'<div class="tmc tmempty"><div class="tmi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div>Belum ada alat.<br>Tekan <b>Ambil data dari alat</b>, lalu pilih alat bernama BTE_xxxxxx.</div>';
 }
 function init(){
   $('tmList').addEventListener('click',e=>{
     const b=e.target.closest('button[data-a]');if(!b)return;const n=b.dataset.n,a=b.dataset.a;
     if(a==='pull'){const k=known.get(n);if(!k)msg('Pilih alat ini dari daftar Bluetooth (sekali saja, selama halaman tidak dimuat ulang).');pull(k)}
-    else if(a==='reread'){const k=known.get(n);if(!k)return msg('Pilih alat ini dari daftar Bluetooth dulu (tombol Sambungkan & ambil data), lalu coba lagi.');if(devs[n]){devs[n].lt=0;raw[n]=[];persist()}pull(k)}
     else if(a==='dc'){try{known.get(n).gatt.disconnect()}catch(_){}}
-    else if(a==='gh'){}
-    else if(a==='forget'&&confirm('Lupakan '+n+' dari daftar alat (HP ini dan daftar alat di Sheet)?\n\nData yang sudah ada di Sheet tidak berubah dan memori alatnya tidak diubah.')){
+    else if(a==='gh'&&devs[n]){devs[n].gh=b.dataset.g;persist();render();sendSheet().then(k=>msg(k>0?`${n} masuk ${b.dataset.g}. ${k} pembacaan dikirim ke Sheet.`:k<0?'Belum connect ke Sheets, data tersimpan di HP.':`${n} masuk ${b.dataset.g}.`,'s'))}
+    else if(a==='forget'&&confirm('Lupakan '+n+' dari HP ini?\n\nData yang sudah ada di Sheet tidak berubah dan memori alatnya tidak diubah.')){
       try{const k=known.get(n);if(k){try{k.gatt.disconnect()}catch(_){}if(k.forget)k.forget()}}catch(_){}
       known.delete(n);live.delete(n);liveVal.delete(n);delete devs[n];delete raw[n];persist();render();
-      {const it={action:'alat_del',perangkat:n};if(url)post(it).then(ok=>{if(!ok&&window.Outbox)Outbox.add(it)})}
     }
   });
-  $('tmList').addEventListener('change',e=>{const sl=e.target.closest('select[data-a="gh"]');if(sl)setLok(sl.dataset.n,sl.value)});
   window.addEventListener('online',()=>{sendSheet();sendFull().then(render)});
   if(qfull.length&&url)setTimeout(()=>sendFull().then(render),3000);
   setInterval(()=>{for(const n of live)updLive(n)},3000);
   loadKnown();render();
 }
-return{init,render,pull,applyAlat,resend:async()=>{const have=new Set(qfull.map(r=>r[0]+'|'+r[1]));for(const n in raw)for(const r of raw[n]){if(!have.has(n+'|'+r[0]))qfull.push([n,r[0],r[1],r[2],r[3]])}persist();const k=await sendSheet(true);const kf=await sendFull();render();msg(k>0||kf>0?(k>0?k+' pembacaan dikirim ulang ke Sheet.':'')+(kf>0?' '+kf+' data lengkap dicadangkan.':''):k<0?'Belum connect ke Sheets.':'Belum ada pembacaan untuk dikirim. Pastikan tiap alat sudah dipilih lokasinya.',k>0?'s':'')}};
+return{init,render,pull,resend:async()=>{const k=await sendSheet(true);const kf=await sendFull();render();msg(k>0||kf>0?(k>0?k+' pembacaan dikirim ulang ke Sheet.':'')+(kf>0?' '+kf+' data lengkap dicadangkan.':''):k<0?'Belum connect ke Sheets.':'Belum ada pembacaan untuk dikirim. Pastikan tiap alat sudah dipilih GH-nya.',k>0?'s':'')}};
 })();
 
-const lokLabel=g=>g==='GH1'?'GH 1 (rata-rata semua valve)':g==='GH2'?'GH 2 (rata-rata semua valve)':g.replace(/^GH(\d)/,'GH $1');
-$('dbGH').innerHTML=TABSALL.map(g=>`<option value="${g}">${lokLabel(g)}</option>`).join('')+'<option value="ALL">Bandingkan GH 1 & GH 2</option>';
-$('dtGH').innerHTML=TABSALL.map(g=>`<option value="${g}">${lokLabel(g)}</option>`).join('');
 const today=iso(Date.now()+7*36e5);
 $('inDate').value=today;$('dbMonth').value=today.slice(0,7);$('dtMonth').value=today.slice(0,7);
-initForm();loadForm();drawH();fillWeeks(true);upd();TM.init();if(url)load();
+initForm();loadForm();fillWeeks(true);upd();TM.init();if(url)load();
 Outbox.init(async it=>post(it),(n,left)=>{toast('✓ '+n+' data offline terkirim'+(left?', sisa '+left:''));load()});
 </script>
 <script src="./awb-ui.js"></script>
