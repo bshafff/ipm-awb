@@ -1,5 +1,5 @@
 {
-  "version": "1.7.1",
+  "version": "1.9.0",
   "released": "2026-12-15",
-  "notes": "Tampilan baru ala Form Kunjungan Lebah: app bar, menu bawah, pengaturan, notifikasi toast & banner update, banner pasang aplikasi, status online/offline."
+  "notes": "Tab Termometer: semua pembacaan alat dicadangkan ke tab Data Lengkap di Google Sheet suhu (hanya menambah, tanpa data kembar)."
 }
