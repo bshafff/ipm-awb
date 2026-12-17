@@ -65,6 +65,11 @@ button.sec{background:#e5e7eb;color:#1a1a18}button:disabled{opacity:.6}
 .kb span{font-size:15px;color:#4b5563}
 .c-ok{color:#166534}.c-wp{color:#b7791f}.c-sg{color:#c2410c}.c-aw{color:#b91c1c}.c-na{color:#6b7280}
 .nc3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kp4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.nc4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kp4 .kb{padding:12px 14px}.kp4 .kb small{font-size:16px}.kp4 .kb b{font-size:38px}.kp4 .kb span{font-size:14px}
+.nc4 .nc{padding:12px 12px}.nc4 .nc .ar{font-size:30px}.nc4 .nc .t{font-size:18px}.nc4 .nc .ed{font-size:16px;line-height:1.45}
+.nc4 .nc .t.ed{font-size:18px;line-height:1.2}
 .nc{background:#fff;border:1px solid #e5e7eb;border-top:12px solid var(--ol);padding:14px 16px;height:372px;overflow:hidden}
 .nc.dn{border-top-color:#0f766e}.nc.up{border-top-color:#b7791f}.nc.hi{border-top-color:#b91c1c}
 .nc .h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -237,6 +242,7 @@ function loadStore(){
   IMG={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('pimg:'+PKEY+':'))IMG[k.slice(('pimg:'+PKEY+':').length)]=localStorage.getItem(k)}
 }
 const ed=(k,def,cls='')=>`<div class="ed ${cls}" contenteditable="true" spellcheck="false" data-k="${k}">${EDIT[k]!=null?EDIT[k]:def}</div>`;
+const edi=(k,def,tag,cls='')=>`<${tag} class="${cls} ed" contenteditable="true" spellcheck="false" data-k="${k}">${EDIT[k]!=null?EDIT[k]:def}</${tag}>`;
 const slot=(k,w,h,hint,st='')=>`<div class="imgslot ${IMG[k]?'has':''}" data-k="${k}" style="width:${w}px;height:${h}px;${st}">${IMG[k]?`<img src="${IMG[k]}"><span class="rm" data-rm="1">✕</span>`:`<div class="ph">${hint}<br><small>Klik untuk pilih gambar · atau Ctrl+V</small></div>`}</div>`;
 
 /* ---------- konten slide ---------- */
@@ -293,9 +299,19 @@ function buildSlides(a,b,pa,pb,mode){
       const cls=c==='sg'||c==='aw'?'hi':d<-0.1?'dn':d>0.1?'up':'',ar=d<-0.1?'↓':d>0.1?'↑':'✓';
       let txt=pestLine(g,k,a,b,pa,pb).replace(/^GH \d: r/,'R');
       let title=PEST[k];
-      if(k==='spidermites'){const cm=cmLatest(g,b);if(cm&&cmTotal(cm)>0){title='Spidermites dan Cyclamen Mite';const bays=cmBays(cm).slice(0,3).map(x=>bayNum(x.k));txt+=`<br>CM: ${nf(cmTotal(cm))} tanaman terserang (hitung ${dm(cm.d)})${bays.length?', terbanyak di '+bays.join(', '):''}.`}}
       return`<div class="nc ${cls}"><div class="h"><span class="ar">${ar}</span><span class="t">${title}</span></div>${ed(g+'n'+i,txt)}</div>`}).join('');
-    S.push(['Ringkasan HPT '+GHN[g],cur.n?`<div class="kp3">${kp}</div><div class="nc3">${nc}</div>`:`<div class="note">Belum ada data scouting ${GHN[g]} di periode ini. Pastikan Sheets Monitoring HPT sudah tersambung atau pilih tanggal lain.</div>`]);
+    /* kotak ke-4 = "lain-lain" (isi awal: Cyclamen Mite). Judul, angka, dan teksnya bisa diedit langsung di slide. */
+    const c4=cmLatest(g,b),p4=cmLatest(g,pb);
+    let k4v='–',k4c='Belum ada data',k4k='na',ar4='✓',cl4='',x4=`Belum ada data Cyclamen Mite ${GHN[g]}. Isi lewat menu CM, atau ganti teks ini dengan catatan lain.`;
+    if(c4){
+      const tot=cmTotal(c4),ptot=(p4&&p4.d!==c4.d)?cmTotal(p4):null,dl=ptot==null?null:tot-ptot,bl=cmBays(c4).slice(0,2).map(x=>bayNum(x.k)+' ('+nf(x.v)+')');
+      k4v=nf(tot);k4c='tanaman terserang · '+dm(c4.d);k4k=tot>0?'aw':'ok';
+      ar4=dl<0?'↓':dl>0?'↑':'✓';cl4=dl>0?'hi':dl<0?'dn':tot>0?'up':'';
+      x4=`Hitung ulang ${dm(c4.d)}: ${nf(tot)} tanaman terserang CM`+(dl==null?'':dl===0?`, sama seperti hitung ${dm(p4.d)}`:`, ${dl<0?'turun':'naik'} ${nf(Math.abs(dl))} dari hitung ${dm(p4.d)} (${nf(ptot)})`)+'.'+(bl.length?` Terbanyak di ${bl.join(' dan ')}.`:'')+(c4.tindakan?`<br>Tindakan: ${esc(c4.tindakan)}`:'');
+    }
+    const kb4=`<div class="kb">${edi(g+'k3s','Cyclamen Mite','small')}${edi(g+'k3v',k4v,'b','c-'+k4k)}${edi(g+'k3c',k4c,'span')}</div>`;
+    const nc4=`<div class="nc ${cl4}"><div class="h"><span class="ar">${ar4}</span>${edi(g+'t3','Cyclamen Mite','span','t')}</div>${ed(g+'n3',x4)}</div>`;
+    S.push(['Ringkasan HPT '+GHN[g],cur.n?`<div class="kp4">${kp}${kb4}</div><div class="nc4">${nc}${nc4}</div>`:`<div class="note">Belum ada data scouting ${GHN[g]} di periode ini. Pastikan Sheets Monitoring HPT sudah tersambung atau pilih tanggal lain.</div>`]);
 
     /* tren */
     const t2=top.filter(Boolean).slice(0,2);
