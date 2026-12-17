@@ -1,5 +1,5 @@
 {
-  "version": "1.10.2",
-  "released": "2026-12-17",
-  "notes": "Suhu > Dashboard: pilih jam yang ditampilkan (centang banyak). Kartu ringkasan, grafik suhu, grafik RH, dan pola per jam ikut menyesuaikan."
+  "version": "1.10.3",
+  "released": "2026-12-15",
+  "notes": "Halaman Suhu & Kelembapan disamakan dengan menu HPT/Pestisida: warna hijau, kartu per jam dengan tombol +/-, bar Simpan/Hapus di bawah, halaman Import bergaya langkah."
 }
