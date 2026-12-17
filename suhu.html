@@ -153,7 +153,8 @@ td.a{background:var(--leaf-wash,#f3f8ec);color:var(--p);font-weight:700}tr.cl{cu
   </div>
   <div id="tmList"></div>
   <div class="tmc">
-    <button class="tmb" onclick="TM.resend()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.6 12 3.5 3.5 0 0 0 6 19z"/></svg> Kirim ulang ke Sheet</button>
+    <div class="tmr" style="margin-top:0"><button class="tmb" onclick="TM.ping()">☁ Cek koneksi Sheet</button></div>
+    <div class="tmr"><button class="tmb" onclick="TM.resend()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.6 12 3.5 3.5 0 0 0 6 19z"/></svg> Kirim ulang ke Sheet</button></div>
     <p class="tmm" style="margin-top:10px">Pembacaan jam 06, 09, 12, dan 15 masuk ke tab GH1/GH2 sesuai GH alat (beberapa alat dalam satu GH dirata-ratakan). Semua pembacaan alat juga dicadangkan ke tab Data Lengkap.</p>
     <p class="tmm" id="tmQ" style="margin-top:6px;font-weight:700"></p>
   </div>
@@ -416,6 +417,26 @@ function applyLocal(rows){
     KEYS.forEach(x=>{if(rec[x]===undefined)rec[x]=''});DATA[a.gh][a.tanggal]=rec}
   if(ks.length){cache();refresh()}
 }
+let lastErr='';
+const srvErr=e=>e==='gh salah'?'Apps Script suhu masih versi lama, jadi data alat ditolak. Tempel Code.gs terbaru, lalu Deploy > Manage deployments > New version.':'Sheet menolak data: '+(e||'tidak diketahui');
+// kirim dan BACA balasan Apps Script, supaya tahu kalau Sheet menolak
+async function postR(o){
+  if(!url)return{ok:false,err:'Belum connect ke Sheets.'};
+  const c=new AbortController(),tm=setTimeout(()=>c.abort(),45000);
+  try{
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o),signal:c.signal});
+    clearTimeout(tm);
+    let j=null;try{j=await r.json()}catch(_){}
+    if(j&&j.ok)return{ok:true,j};
+    if(j)return{ok:false,err:srvErr(j.error)};
+    return{ok:false,err:'Apps Script tidak membalas dengan benar. Cek alamat /exec dan pastikan deployment diatur Anyone.'};
+  }catch(e){
+    clearTimeout(tm);
+    if(e.name==='AbortError')return{ok:false,err:'Apps Script terlalu lama menjawab. Coba lagi.'};
+    const ok=await post(o);   // balasan tidak terbaca browser / offline: coba cara lama
+    return ok?{ok:true,blind:true}:{ok:false,offline:true,err:'Tidak ada sinyal.'};
+  }
+}
 // kirim ke Sheet. Kunci di Sheet = tanggal+alat+jam, jadi kirim ulang tidak membuat baris kembar.
 async function sendSheet(force){
   const rows=buildRows();applyLocal(rows);
@@ -427,7 +448,8 @@ async function sendSheet(force){
   let n=0;
   for(let i=0;i<todo.length;i+=150){
     const part=todo.slice(i,i+150),it={action:'sensor',rows:part};
-    if(!await post(it)){if(window.Outbox)Outbox.add(it);else break}
+    const r=await postR(it);
+    if(!r.ok){if(r.offline&&window.Outbox)Outbox.add(it);else{if(!r.offline)lastErr=r.err;break}}
     part.forEach(r=>sent[key(r)]=val(r));n+=part.length;
   }
   const lim=ymdT(Date.now()/1000-60*864e5);for(const k in sent)if(k.slice(0,10)<lim)delete sent[k];
@@ -441,7 +463,8 @@ async function sendFull(){
   let n=0;
   while(qfull.length){
     const part=qfull.slice(0,400),rows=part.map(r=>({waktu:fmtS(r[1]),epoch:r[1],perangkat:r[0],gh:(devs[r[0]]||{}).gh||'',suhu:r[2],rh:r[3],baterai:r[4]}));
-    if(!await post({action:'full',rows}))break;
+    const r=await postR({action:'full',rows});
+    if(!r.ok){if(!r.offline)lastErr=r.err;break}
     qfull.splice(0,part.length);n+=part.length;persist();
   }
   return n;
@@ -476,7 +499,7 @@ async function pull(devArg){
     live.add(name);syncing.add(name);render();
     c=await (await srv.getPrimaryService(SVC)).getCharacteristic(CHR);
     const wr=a=>{const u=Uint8Array.from(a);return c.properties.writeWithoutResponse?c.writeValueWithoutResponse(u):c.writeValue(u)};
-    const arr=raw[name]||[],last=Math.max(arr.length?arr[arr.length-1][0]:0,devs[name].lt||0),tz=new Date().getTimezoneOffset()*60;
+    const arr=raw[name]||[],last=devs[name].re?0:Math.max(arr.length?arr[arr.length-1][0]:0,devs[name].lt||0),tz=new Date().getTimezoneOffset()*60;
     const rows=[];let tmo,fin,dt0=null,D=0,fut=0;
     const done=new Promise(res=>{
       fin=()=>{clearTimeout(tmo);res()};
@@ -508,20 +531,22 @@ async function pull(devArg){
     await done;
     c.removeEventListener('characteristicvaluechanged',hist);
     if(rows.length){
-      raw[name]=arr.concat(rows).sort((a,b)=>a[0]-b[0]);
+      const have=new Set(arr.map(x=>x[0]));
+      raw[name]=arr.concat(rows.filter(r=>!have.has(r[0]))).sort((a,b)=>a[0]-b[0]);
       devs[name].lt=rows.reduce((m,r)=>Math.max(m,r[0]),devs[name].lt||0);
       qfull=qfull.concat(rows.map(r=>[name,r[0],r[1],r[2],r[3]]));
     }
-    persist();
+    delete devs[name].re;persist();
+    lastErr='';
     let m=rows.length?`${name}: ${rows.length} data baru.`:`${name}: tidak ada data baru.`;
     if(fut)m+=` ${fut} data berwaktu masa depan diabaikan (jam alat pernah kacau).`;
     if(!devs[name].gh)m+=' Pilih GH untuk alat ini supaya datanya masuk ke Sheet.';
-    else{const k=await sendSheet();m+=k>0?` ${k} pembacaan jam 06/09/12/15 dikirim ke Sheet.`:k<0?' Belum connect ke Sheets, data tersimpan di HP.':' Semua data sudah terkirim ke Sheet.'}
+    else{const k=await sendSheet();if(!lastErr)m+=k>0?` ${k} pembacaan jam 06/09/12/15 dikirim ke Sheet.`:k<0?' Belum connect ke Sheets, data tersimpan di HP.':' Tidak ada pembacaan jam 06/09/12/15 baru untuk dikirim.'}
     const kf=await sendFull();
-    if(kf>0)m+=` ${kf} data lengkap dicadangkan ke Sheet.`;else if(kf<0&&qfull.length)m+=` ${qfull.length} data lengkap menunggu dikirim (Sheet belum terhubung atau offline).`;
+    if(lastErr)m+=' ⚠ '+lastErr;else if(kf>0)m+=` ${kf} data lengkap dicadangkan ke Sheet.`;else if(kf<0&&qfull.length)m+=` ${qfull.length} data lengkap menunggu dikirim (Sheet belum terhubung atau offline).`;
     m+=' Alat tetap tersambung.';
     const cut=Date.now()/1000-3*864e5;raw[name]=(raw[name]||[]).filter(x=>x[0]>=cut);persist();
-    msg(m,'s');
+    msg(m,lastErr?'e':'s');
   }catch(e){
     msg('Gagal: '+e.message+'. Dekatkan HP ke alat, lalu coba lagi.','e');
     try{dev.gatt.disconnect()}catch(_){}
@@ -529,6 +554,16 @@ async function pull(devArg){
   syncing.delete(name);if(!dev.gatt.connected)live.delete(name);busy=false;$('tmGo').disabled=false;render();
 }
 
+async function ping(){
+  if(!url)return msg('Belum connect ke Sheets. Buka menu ⋮ lalu Connect Sheets.','e');
+  msg('Mengecek koneksi ke Sheet...');
+  try{
+    const j=await (await fetch(url+(url.includes('?')?'&':'?')+'ping=1')).json();
+    if(j&&j.v>=2){localStorage.setItem('tm_sheet',j.sheet||'');render();msg('Terhubung ke Sheet "'+(j.sheet||'?')+'". Apps Script sudah versi terbaru, siap menerima data alat.','s')}
+    else if(j&&(j.GH1||j.GH2))msg('Terhubung, tetapi Apps Script masih versi lama sehingga data alat ditolak. Tempel Code.gs terbaru, lalu Deploy > Manage deployments > New version.','e');
+    else msg('Alamat itu menjawab tetapi bukan skrip suhu. Cek alamat /exec.','e');
+  }catch(e){msg('Tidak bisa menghubungi Apps Script: '+e.message,'e')}
+}
 function updLive(n){
   const l=liveVal.get(n);
   document.querySelectorAll('[data-val]').forEach(e=>{if(e.dataset.val===n&&l)e.textContent=vtxt(l.c,l.h)});
@@ -536,7 +571,7 @@ function updLive(n){
 }
 function render(){
   const el=$('tmList');if(!el)return;
-  const cl=$('tmCloud');if(cl)cl.innerHTML=url?'<span class="awb-conn" style="font-size:.78rem">☁ Sheets terhubung</span>':'<span class="awb-conn off" style="font-size:.78rem">Belum connect Sheets, data hanya tersimpan di HP</span>';
+  const cl=$('tmCloud');if(cl)cl.innerHTML=url?'<span class="awb-conn" style="font-size:.78rem">☁ Sheets terhubung'+(localStorage.getItem('tm_sheet')?' · '+esc(localStorage.getItem('tm_sheet')):'')+'</span>':'<span class="awb-conn off" style="font-size:.78rem">Belum connect Sheets, data hanya tersimpan di HP</span>';
   const q=$('tmQ');if(q)q.textContent=qfull.length?qfull.length+' data lengkap menunggu dikirim ke Sheet.':'Semua data lengkap sudah dicadangkan ke Sheet.';
   const ns=Object.keys(devs).sort();
   el.innerHTML=ns.length?ns.map(n=>{
@@ -557,7 +592,7 @@ function init(){
     const b=e.target.closest('button[data-a]');if(!b)return;const n=b.dataset.n,a=b.dataset.a;
     if(a==='pull'){const k=known.get(n);if(!k)msg('Pilih alat ini dari daftar Bluetooth (sekali saja, selama halaman tidak dimuat ulang).');pull(k)}
     else if(a==='dc'){try{known.get(n).gatt.disconnect()}catch(_){}}
-    else if(a==='gh'&&devs[n]){devs[n].gh=b.dataset.g;persist();render();sendSheet().then(k=>msg(k>0?`${n} masuk ${b.dataset.g}. ${k} pembacaan dikirim ke Sheet.`:k<0?'Belum connect ke Sheets, data tersimpan di HP.':`${n} masuk ${b.dataset.g}.`,'s'))}
+    else if(a==='gh'&&devs[n]){devs[n].gh=b.dataset.g;persist();render();lastErr='';sendSheet().then(k=>lastErr?msg(lastErr,'e'):msg(k>0?`${n} masuk ${b.dataset.g}. ${k} pembacaan dikirim ke Sheet.`:k<0?'Belum connect ke Sheets, data tersimpan di HP.':`${n} masuk ${b.dataset.g}.`,'s'))}
     else if(a==='forget'&&confirm('Lupakan '+n+' dari HP ini?\n\nData yang sudah ada di Sheet tidak berubah dan memori alatnya tidak diubah.')){
       try{const k=known.get(n);if(k){try{k.gatt.disconnect()}catch(_){}if(k.forget)k.forget()}}catch(_){}
       known.delete(n);live.delete(n);liveVal.delete(n);delete devs[n];delete raw[n];persist();render();
@@ -568,7 +603,12 @@ function init(){
   setInterval(()=>{for(const n of live)updLive(n)},3000);
   loadKnown();render();
 }
-return{init,render,pull,resend:async()=>{const k=await sendSheet(true);const kf=await sendFull();render();msg(k>0||kf>0?(k>0?k+' pembacaan dikirim ulang ke Sheet.':'')+(kf>0?' '+kf+' data lengkap dicadangkan.':''):k<0?'Belum connect ke Sheets.':'Belum ada pembacaan untuk dikirim. Pastikan tiap alat sudah dipilih GH-nya.',k>0?'s':'')}};
+return{init,render,pull,ping,resend:async()=>{
+  lastErr='';for(const n in devs)devs[n].re=1;persist();
+  const k=await sendSheet(true),kf=await sendFull();render();
+  if(lastErr)return msg(lastErr,'e');
+  msg((k>0?k+' pembacaan dikirim ulang ke Sheet. ':k<0?'Belum connect ke Sheets. ':'')+(kf>0?kf+' data lengkap dicadangkan. ':'')+(Object.keys(devs).length?'Supaya seluruh riwayat alat ikut terkirim ulang, tekan Ambil data lagi pada tiap alat (memorinya dibaca dari awal).':'Belum ada alat.'),k<0?'e':'s');
+}};
 })();
 
 const today=iso(Date.now()+7*36e5);
