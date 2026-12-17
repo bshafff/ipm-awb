@@ -1,5 +1,5 @@
 {
-  "version": "1.9.0",
-  "released": "2026-12-15",
-  "notes": "Tab Termometer: semua pembacaan alat dicadangkan ke tab Data Lengkap di Google Sheet suhu (hanya menambah, tanpa data kembar)."
+  "version": "1.10.1",
+  "released": "2026-12-17",
+  "notes": "Suhu > Dashboard: pilih jam yang ditampilkan (centang banyak). Kartu ringkasan, grafik suhu, grafik RH, dan pola per jam ikut menyesuaikan."
 }
