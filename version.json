@@ -1,5 +1,5 @@
 {
-  "version": "1.10.3",
+  "version": "1.10.4",
   "released": "2026-12-15",
-  "notes": "Halaman Suhu & Kelembapan disamakan dengan menu HPT/Pestisida: warna hijau, kartu per jam dengan tombol +/-, bar Simpan/Hapus di bawah, halaman Import bergaya langkah."
+  "notes": "Presentasi: slide Ringkasan HPT jadi 4 kotak, kotak ke-4 (lain-lain) berisi Cyclamen Mite dan bisa diedit."
 }
