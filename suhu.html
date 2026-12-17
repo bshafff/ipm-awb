@@ -48,6 +48,24 @@ th{background:#1f4e79;color:#fff;padding:6px 4px;position:sticky;top:0}td{paddin
 td.a{background:#eee;color:#1a56a0}tr.cl{cursor:pointer}tr.cl:hover{background:#fff7ed}td.hi{color:#c62828;font-weight:700}
 #msg{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:420px;margin:auto;background:#1f2937;color:#fff;padding:.7rem 1rem;border-radius:10px;font-size:.85rem;display:none;z-index:99}
 .mu{font-size:.78rem;color:var(--mu)}
+/* ===== tab Termometer: gaya IPM (hijau daun, kartu bulat, tombol pil) ===== */
+#tm{--lf:var(--leaf,#2d5016);--lfd:var(--leaf-deep,#1f3a0e);--lfs:var(--leaf-soft,#e6efdc);--ln:var(--line,#e1e7da);--ln2:var(--line-2,#cfd8c6);--mt:var(--muted,#66715f);--ik:var(--ink,#1b2a1d);--fn:var(--font,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif)}
+.tmc{background:#fff;border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:10px}
+.tmh{display:flex;align-items:center;gap:12px}
+.tmi{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--lfs);color:var(--lf)}.tmi svg{width:22px;height:22px}
+.tmh h3{font-size:.98rem;font-weight:800;margin:0;color:var(--ik);word-break:break-all}.tmh p{font-size:.78rem;color:var(--mt);margin:2px 0 0}
+.tmb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--ln2);background:#fff;color:var(--lf);font:700 .92rem var(--fn);cursor:pointer}
+.tmb svg{width:20px;height:20px}.tmb.p{background:var(--lf);color:#fff;border-color:transparent}.tmb:active{filter:brightness(.95)}.tmb:disabled{opacity:.55;cursor:default}
+.tmr{display:flex;gap:8px;margin-top:12px}.tmr>*{flex:1}
+.tmv{font-size:1.8rem;font-weight:800;color:var(--lfd);margin:12px 0 2px;letter-spacing:-.5px}
+.tmm{font-size:.78rem;color:var(--mt)}
+.tmgh{display:flex;gap:6px;margin-top:12px}.tmgh button{flex:1;min-height:44px;border:1.5px solid var(--ln2);border-radius:99px;background:#fff;color:var(--mt);font:700 .85rem var(--fn);cursor:pointer}
+.tmgh button.on{background:var(--lfs);border-color:var(--lf);color:var(--lfd)}.tmgh.need button{border-color:var(--gold,#b8893b)}
+.tmd{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;margin:2px 6px 0 0;background:#eef1ea;color:var(--mt)}.tmd::before{content:'';width:8px;height:8px;border-radius:50%;background:#aeb8a4}
+.tmd.on{background:var(--ok-soft,#dcfce7);color:#166534}.tmd.on::before{background:var(--ok,#16a34a)}.tmd.kn{background:var(--blue-soft,#e8effd);color:#1d4ed8}.tmd.kn::before{display:none}
+.tmx{display:flex;gap:8px;align-items:center;margin:12px 0 0;font-size:.78rem;font-weight:600;color:var(--mt);text-transform:none}.tmx input{width:auto;min-height:0}
+.tmlk{background:none;border:0;color:#9b1c1c;font:600 .78rem var(--fn);padding:8px 4px;cursor:pointer}
+.tmempty{text-align:center;padding:26px 16px;color:var(--mt);font-size:.85rem}.tmempty .tmi{margin:0 auto 10px;width:56px;height:56px;border-radius:50%}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="./awb-ui.css">
 <link rel="manifest" href="./manifest.json">
@@ -68,6 +86,7 @@ td.a{background:#eee;color:#1a56a0}tr.cl{cursor:pointer}tr.cl:hover{background:#
   <button onclick="tab('db',this)">📊 Dashboard</button>
   <button onclick="tab('dt',this)">📜 Data</button>
   <button onclick="tab('im',this)">📥 Import</button>
+  <button onclick="tab('tm',this)">🔵 Termometer</button>
 </div>
 <div class="wrap">
 
@@ -110,6 +129,23 @@ td.a{background:#eee;color:#1a56a0}tr.cl{cursor:pointer}tr.cl:hover{background:#
   <div class="card tw" id="dtTable"></div>
 </div>
 
+<div class="tab" id="tm">
+  <div class="tmc">
+    <div class="tmh"><div class="tmi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></div><div><h3>Ambil data dari alat</h3><p>Dekatkan HP ke satu alat, lalu pilih BTE_xxxxxx.</p></div></div>
+    <div class="tmr"><button class="tmb p" id="tmGo" onclick="TM.pull()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg> Ambil data dari alat</button></div>
+    <label class="tmx"><input type="checkbox" id="tmAll"> Tampilkan semua perangkat Bluetooth (kalau alat tidak muncul)</label>
+    <div id="tmCloud" style="margin-top:12px"></div>
+    <p class="tmm" id="tmMsg" style="margin-top:8px"></p>
+  </div>
+  <div id="tmList"></div>
+  <div class="tmc">
+    <button class="tmb" onclick="TM.resend()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19a4.5 4.5 0 1 0-1.4-8.8A6 6 0 0 0 4.6 12 3.5 3.5 0 0 0 6 19z"/></svg> Kirim ulang ke Sheet</button>
+    <p class="tmm" style="margin-top:10px">Pembacaan jam 06, 09, 12, dan 15 masuk ke tab GH1/GH2 sesuai GH alat (beberapa alat dalam satu GH dirata-ratakan). Semua pembacaan alat juga dicadangkan ke tab Data Lengkap.</p>
+    <p class="tmm" id="tmQ" style="margin-top:6px;font-weight:700"></p>
+  </div>
+  <a class="tmc tmh" href="https://term.agriwangiberry.my.id/flasher/TelinkMiFlasher.html" target="_blank" rel="noopener" style="text-decoration:none;color:inherit"><div class="tmi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg></div><div><h3>Flash alat baru</h3><p>Untuk alat yang masih firmware bawaan Xiaomi</p></div></a>
+</div>
+
 <div class="tab" id="im">
   <div class="card">
     <p class="mu" style="margin-bottom:8px">Upload Excel/CSV dengan kolom seperti Google Sheet. Tab bernama GH1 / GH2 di dalam file otomatis dikenali.</p>
@@ -144,7 +180,7 @@ const mean=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.l
 const f1=v=>v==null?'-':v.toFixed(1).replace('.',',');
 const rAvg=(r,p)=>mean(HOURS.map(h=>nv(r[p+h])));
 function toast(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(m._t);m._t=setTimeout(()=>m.style.display='none',2600)}
-function tab(id,b){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(id=='db')renderDB();if(id=='dt')renderTable()}
+function tab(id,b){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));$(id).classList.add('on');document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('on'));b.classList.add('on');if(id=='db')renderDB();if(id=='dt')renderTable();if(id=='tm')TM.render()}
 function cache(){localStorage.setItem('suhu_cache',JSON.stringify(DATA))}
 
 function connect(){
@@ -312,9 +348,202 @@ function tpl(csv){
   XLSX.writeFile(wb,'template_suhu_kelembapan.xlsx');
 }
 
+
+/* ===== Termometer Bluetooth -> Sheet (rata-rata per GH, jam 06/09/12/15) ===== */
+const TM=(()=>{
+const SVC='00001f10-0000-1000-8000-00805f9b34fb',CHR='00001f1f-0000-1000-8000-00805f9b34fb',SLOTS=[6,9,12,15];
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}};
+let devs=ld('tm_devs',{}),raw=ld('tm_raw',{}),sent=ld('tm_sent',{}),qfull=ld('tm_full',[]);
+const persist=()=>{localStorage.setItem('tm_devs',JSON.stringify(devs));localStorage.setItem('tm_raw',JSON.stringify(raw));localStorage.setItem('tm_sent',JSON.stringify(sent));localStorage.setItem('tm_full',JSON.stringify(qfull))};
+const known=new Map(),live=new Set(),liveVal=new Map(),syncing=new Set();let busy=false;
+const p2=n=>String(n).padStart(2,'0');
+const ymdT=t=>{const d=new Date(t*1000);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
+const fmtS=t=>fmtT(t)+':'+p2(new Date(t*1000).getSeconds());
+const fmtT=t=>ymdT(t)+' '+p2(new Date(t*1000).getHours())+':'+p2(new Date(t*1000).getMinutes());
+const r1=v=>Math.round(v*10)/10;
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const msg=(t,k)=>{const e=$('tmMsg');if(e){e.textContent=t;e.style.color=k==='e'?'#9b1c1c':''}if(k){const A=window.AWB;A&&A.toast?A.toast(k==='e'?'Gagal':'Termometer',t,k==='e'?'error':'success',k==='e'?5000:3500):toast(t)}};
+const vtxt=(c,h)=>f1(c)+'°C · '+f1(h)+'% RH';
+
+// ambil 1 pembacaan terdekat (maks 20 menit) untuk tiap jam 06/09/12/15
+function slotsOf(rs){
+  const last=rs.length?rs[rs.length-1][0]:0,best={};
+  for(const [t,c,h] of rs){const x=new Date(t*1000);for(const H of SLOTS){const sl=new Date(x.getFullYear(),x.getMonth(),x.getDate(),H).getTime()/1000,dd=Math.abs(t-sl);if(dd<=1200&&(!best[sl]||dd<best[sl].dd))best[sl]={dd,c,h,H,sl}}}
+  return Object.values(best).filter(b=>last>=b.sl+900).map(b=>({tanggal:ymdT(b.sl),jam:b.H,c:b.c,h:b.h}));
+}
+function buildRows(){
+  const rows=[];
+  for(const n in devs){const g=devs[n].gh;if(!g)continue;for(const s of slotsOf(raw[n]||[]))rows.push({gh:g,tanggal:s.tanggal,perangkat:n,jam:s.jam,suhu:s.c,rh:s.h})}
+  return rows;
+}
+// tampilkan langsung di Dashboard/Data (rata-rata alat di HP ini)
+function applyLocal(rows){
+  const acc={};
+  for(const r of rows){const a=acc[r.gh+'|'+r.tanggal]=acc[r.gh+'|'+r.tanggal]||{gh:r.gh,tanggal:r.tanggal,h:{}},s=a.h[r.jam]=a.h[r.jam]||{t:[],r:[]};s.t.push(r.suhu);s.r.push(r.rh)}
+  const ks=Object.keys(acc);
+  for(const k of ks){const a=acc[k],rec=DATA[a.gh][a.tanggal]||{gh:a.gh,tanggal:a.tanggal};
+    for(const H in a.h){const hh=p2(H);rec['t'+hh]=r1(mean(a.h[H].t));rec['rh'+hh]=r1(mean(a.h[H].r))}
+    KEYS.forEach(x=>{if(rec[x]===undefined)rec[x]=''});DATA[a.gh][a.tanggal]=rec}
+  if(ks.length){cache();refresh()}
+}
+// kirim ke Sheet. Kunci di Sheet = tanggal+alat+jam, jadi kirim ulang tidak membuat baris kembar.
+async function sendSheet(force){
+  const rows=buildRows();applyLocal(rows);
+  if(force)sent={};
+  const key=r=>r.tanggal+'|'+r.perangkat+'|'+r.jam,val=r=>r.gh+'|'+r.suhu+'|'+r.rh;
+  const todo=rows.filter(r=>sent[key(r)]!==val(r));
+  if(!todo.length)return 0;
+  if(!url)return -1;
+  let n=0;
+  for(let i=0;i<todo.length;i+=150){
+    const part=todo.slice(i,i+150),it={action:'sensor',rows:part};
+    if(!await post(it)){if(window.Outbox)Outbox.add(it);else break}
+    part.forEach(r=>sent[key(r)]=val(r));n+=part.length;
+  }
+  const lim=ymdT(Date.now()/1000-60*864e5);for(const k in sent)if(k.slice(0,10)<lim)delete sent[k];
+  persist();setTimeout(load,2500);
+  return n;
+}
+// cadangan SEMUA pembacaan ke tab "Data Lengkap" (hanya menambah; Sheet menolak data kembar)
+async function sendFull(){
+  if(!qfull.length)return 0;
+  if(!url||!navigator.onLine)return -1;
+  let n=0;
+  while(qfull.length){
+    const part=qfull.slice(0,400),rows=part.map(r=>({waktu:fmtS(r[1]),epoch:r[1],perangkat:r[0],gh:(devs[r[0]]||{}).gh||'',suhu:r[2],rh:r[3],baterai:r[4]}));
+    if(!await post({action:'full',rows}))break;
+    qfull.splice(0,part.length);n+=part.length;persist();
+  }
+  return n;
+}
+function resolve(dev){
+  const fb='alat-'+dev.id.slice(0,6);
+  let n=Object.keys(devs).find(k=>devs[k].id===dev.id)||(dev.name&&devs[dev.name]?dev.name:null)||(devs[fb]?fb:null);
+  if(n&&dev.name&&n!==dev.name&&/^alat-/.test(n)&&!devs[dev.name]){devs[dev.name]=devs[n];raw[dev.name]=raw[n]||[];delete devs[n];delete raw[n];n=dev.name}
+  if(!n){n=dev.name||fb;devs[n]={id:dev.id,gh:''}}
+  devs[n].id=dev.id;return n;
+}
+function hook(n,dev){if(dev._tm)return;dev._tm=1;dev.addEventListener('gattserverdisconnected',()=>{live.delete(n);liveVal.delete(n);syncing.delete(n);render()})}
+async function loadKnown(){
+  if(!navigator.bluetooth||!navigator.bluetooth.getDevices)return;
+  try{for(const v of await navigator.bluetooth.getDevices()){const n=Object.keys(devs).find(k=>devs[k].id===v.id);if(n){known.set(n,v);hook(n,v)}}render()}catch(_){}
+}
+
+async function pull(devArg){
+  if(busy)return msg('Tunggu pengambilan data yang sedang berjalan selesai dulu.');
+  if(!navigator.bluetooth)return msg('Browser ini tidak mendukung Bluetooth web. Buka di Chrome Android.','e');
+  let dev=devArg&&devArg.gatt?devArg:null;
+  if(!dev){
+    const opts=$('tmAll').checked?{acceptAllDevices:true,optionalServices:[SVC]}:{filters:[{namePrefix:'BTE'},{namePrefix:'ATC'},{namePrefix:'MJWSD'}],optionalServices:[SVC]};
+    try{dev=await navigator.bluetooth.requestDevice(opts)}catch(e){return e.name==='NotFoundError'?0:msg('Gagal memilih alat: '+e.message,'e')}
+  }
+  busy=true;$('tmGo').disabled=true;
+  const name=resolve(dev);known.set(name,dev);hook(name,dev);persist();
+  let c,hist;
+  try{
+    msg('Menyambung ke '+name+'...');
+    const srv=await dev.gatt.connect();
+    live.add(name);syncing.add(name);render();
+    c=await (await srv.getPrimaryService(SVC)).getCharacteristic(CHR);
+    const wr=a=>{const u=Uint8Array.from(a);return c.properties.writeWithoutResponse?c.writeValueWithoutResponse(u):c.writeValue(u)};
+    const arr=raw[name]||[],last=Math.max(arr.length?arr[arr.length-1][0]:0,devs[name].lt||0),tz=new Date().getTimezoneOffset()*60;
+    const rows=[];let tmo,fin,dt0=null,D=0,fut=0;
+    const done=new Promise(res=>{
+      fin=()=>{clearTimeout(tmo);res()};
+      const arm=()=>{clearTimeout(tmo);tmo=setTimeout(fin,12000)};
+      arm();
+      hist=e=>{
+        const v=e.target.value;
+        if(v.getUint8(0)===0x23){if(dt0===null&&v.byteLength>=5)dt0=v.getUint32(1,true);return}
+        if(v.getUint8(0)!==0x35)return;
+        arm();
+        if(v.byteLength<13){fin();return}
+        const rw=v.getUint32(3,true),t=rw+D;
+        if(rw<1577836800||t<=last+120){wr([0x35,0,0]).catch(()=>{});setTimeout(fin,300);return}
+        if(t>Math.floor(Date.now()/1000)+300){fut++;return}
+        rows.push([t,v.getInt16(7,true)/100,v.getUint16(9,true)/100,v.getUint16(11,true)]);
+        if(rows.length%25===0)msg(name+': '+rows.length+' data terbaca...');
+      };
+      c.addEventListener('characteristicvaluechanged',hist);
+    });
+    if(!c._tml){c._tml=1;c.addEventListener('characteristicvaluechanged',e=>{const v=e.target.value;if(v.byteLength>=7&&v.getUint8(0)===0x33){liveVal.set(name,{c:v.getInt16(3,true)/100,h:v.getUint16(5,true)/100,b:v.getUint16(1,true),t:Date.now()});updLive(name)}})}
+    await c.startNotifications();
+    for(let k=0;k<3&&dt0===null;k++){await wr([0x23]);for(let i=0;i<20&&dt0===null;i++)await new Promise(r=>setTimeout(r,150))}
+    let note='';
+    if(dt0!==null){D=Math.floor(Date.now()/1000)-dt0;if(Math.abs(D-tz)<120)D=tz;else note=` Jam alat melenceng ${Math.round((D-tz)/60)} menit, waktu data dikoreksi otomatis.`}
+    else{D=tz;note=' Jam alat tidak terbaca, dianggap sama dengan jam HP.'}
+    await wr([0x23,...new Uint8Array(new Uint32Array([Math.floor(Date.now()/1000)-tz]).buffer)]);await new Promise(r=>setTimeout(r,400));
+    msg(name+': membaca memori...'+note);
+    await wr([0x35,0xff,0xff]);
+    await done;
+    c.removeEventListener('characteristicvaluechanged',hist);
+    if(rows.length){
+      raw[name]=arr.concat(rows).sort((a,b)=>a[0]-b[0]);
+      devs[name].lt=rows.reduce((m,r)=>Math.max(m,r[0]),devs[name].lt||0);
+      qfull=qfull.concat(rows.map(r=>[name,r[0],r[1],r[2],r[3]]));
+    }
+    persist();
+    let m=rows.length?`${name}: ${rows.length} data baru.`:`${name}: tidak ada data baru.`;
+    if(fut)m+=` ${fut} data berwaktu masa depan diabaikan (jam alat pernah kacau).`;
+    if(!devs[name].gh)m+=' Pilih GH untuk alat ini supaya datanya masuk ke Sheet.';
+    else{const k=await sendSheet();m+=k>0?` ${k} pembacaan jam 06/09/12/15 dikirim ke Sheet.`:k<0?' Belum connect ke Sheets, data tersimpan di HP.':' Semua data sudah terkirim ke Sheet.'}
+    const kf=await sendFull();
+    if(kf>0)m+=` ${kf} data lengkap dicadangkan ke Sheet.`;else if(kf<0&&qfull.length)m+=` ${qfull.length} data lengkap menunggu dikirim (Sheet belum terhubung atau offline).`;
+    m+=' Alat tetap tersambung.';
+    const cut=Date.now()/1000-3*864e5;raw[name]=(raw[name]||[]).filter(x=>x[0]>=cut);persist();
+    msg(m,'s');
+  }catch(e){
+    msg('Gagal: '+e.message+'. Dekatkan HP ke alat, lalu coba lagi.','e');
+    try{dev.gatt.disconnect()}catch(_){}
+  }
+  syncing.delete(name);if(!dev.gatt.connected)live.delete(name);busy=false;$('tmGo').disabled=false;render();
+}
+
+function updLive(n){
+  const l=liveVal.get(n);
+  document.querySelectorAll('[data-val]').forEach(e=>{if(e.dataset.val===n&&l)e.textContent=vtxt(l.c,l.h)});
+  document.querySelectorAll('[data-lvs]').forEach(e=>{if(e.dataset.lvs===n)e.textContent=l?`Langsung dari alat · ${l.b} mV · ${Math.max(0,Math.round((Date.now()-l.t)/1000))} detik lalu`:'Menunggu data langsung dari alat...'});
+}
+function render(){
+  const el=$('tmList');if(!el)return;
+  const cl=$('tmCloud');if(cl)cl.innerHTML=url?'<span class="awb-conn" style="font-size:.78rem">☁ Sheets terhubung</span>':'<span class="awb-conn off" style="font-size:.78rem">Belum connect Sheets, data hanya tersimpan di HP</span>';
+  const q=$('tmQ');if(q)q.textContent=qfull.length?qfull.length+' data lengkap menunggu dikirim ke Sheet.':'Semua data lengkap sudah dicadangkan ke Sheet.';
+  const ns=Object.keys(devs).sort();
+  el.innerHTML=ns.length?ns.map(n=>{
+    const d=devs[n],on=live.has(n),sy=syncing.has(n),lv=on?liveVal.get(n):null,ar=raw[n]||[],lt=ar.length?ar[ar.length-1]:null,kn=known.has(n),E=esc(n);
+    const act=on&&!sy?`<button class="tmb" data-a="pull" data-n="${E}">Ambil data</button><button class="tmb" data-a="dc" data-n="${E}">Putuskan</button>`
+      :`<button class="tmb p" data-a="pull" data-n="${E}"${sy?' disabled':''}>${sy?'Sedang mengambil data...':kn?'Sambungkan & ambil data':'Cari alat & ambil data'}</button>`;
+    return `<div class="tmc"><div class="tmh"><div class="tmi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div><div style="flex:1;min-width:0"><h3>${E}</h3><div>${on?'<span class="tmd on">Tersambung</span>':'<span class="tmd">Terputus</span>'}${kn&&!on?'<span class="tmd kn">Alat dikenal</span>':''}</div></div></div>
+      <div class="tmv" data-val="${E}">${lv?vtxt(lv.c,lv.h):lt?vtxt(lt[1],lt[2]):'-'}</div>
+      <div class="tmm" data-lvs="${E}">${on?(lv?`Langsung dari alat · ${lv.b} mV · ${Math.max(0,Math.round((Date.now()-lv.t)/1000))} detik lalu`:'Menunggu data langsung dari alat...'):lt?'Pembacaan terakhir '+fmtT(lt[0]):'Belum ada data'}</div>
+      <div class="tmgh${d.gh?'':' need'}"><button data-a="gh" data-g="GH1" data-n="${E}" class="${d.gh==='GH1'?'on':''}">GH 1</button><button data-a="gh" data-g="GH2" data-n="${E}" class="${d.gh==='GH2'?'on':''}">GH 2</button></div>
+      ${d.gh?'':'<div class="tmm" style="margin-top:6px">Pilih GH supaya data alat ini masuk ke Sheet.</div>'}
+      <div class="tmr">${act}</div>
+      <div style="text-align:right;margin-top:4px"><button class="tmlk" data-a="forget" data-n="${E}">Lupakan alat ini</button></div></div>`}).join('')
+    :'<div class="tmc tmempty"><div class="tmi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div>Belum ada alat.<br>Tekan <b>Ambil data dari alat</b>, lalu pilih alat bernama BTE_xxxxxx.</div>';
+}
+function init(){
+  $('tmList').addEventListener('click',e=>{
+    const b=e.target.closest('button[data-a]');if(!b)return;const n=b.dataset.n,a=b.dataset.a;
+    if(a==='pull'){const k=known.get(n);if(!k)msg('Pilih alat ini dari daftar Bluetooth (sekali saja, selama halaman tidak dimuat ulang).');pull(k)}
+    else if(a==='dc'){try{known.get(n).gatt.disconnect()}catch(_){}}
+    else if(a==='gh'&&devs[n]){devs[n].gh=b.dataset.g;persist();render();sendSheet().then(k=>msg(k>0?`${n} masuk ${b.dataset.g}. ${k} pembacaan dikirim ke Sheet.`:k<0?'Belum connect ke Sheets, data tersimpan di HP.':`${n} masuk ${b.dataset.g}.`,'s'))}
+    else if(a==='forget'&&confirm('Lupakan '+n+' dari HP ini?\n\nData yang sudah ada di Sheet tidak berubah dan memori alatnya tidak diubah.')){
+      try{const k=known.get(n);if(k){try{k.gatt.disconnect()}catch(_){}if(k.forget)k.forget()}}catch(_){}
+      known.delete(n);live.delete(n);liveVal.delete(n);delete devs[n];delete raw[n];persist();render();
+    }
+  });
+  window.addEventListener('online',()=>{sendSheet();sendFull().then(render)});
+  if(qfull.length&&url)setTimeout(()=>sendFull().then(render),3000);
+  setInterval(()=>{for(const n of live)updLive(n)},3000);
+  loadKnown();render();
+}
+return{init,render,pull,resend:async()=>{const k=await sendSheet(true);const kf=await sendFull();render();msg(k>0||kf>0?(k>0?k+' pembacaan dikirim ulang ke Sheet.':'')+(kf>0?' '+kf+' data lengkap dicadangkan.':''):k<0?'Belum connect ke Sheets.':'Belum ada pembacaan untuk dikirim. Pastikan tiap alat sudah dipilih GH-nya.',k>0?'s':'')}};
+})();
+
 const today=iso(Date.now()+7*36e5);
 $('inDate').value=today;$('dbMonth').value=today.slice(0,7);$('dtMonth').value=today.slice(0,7);
-initForm();loadForm();fillWeeks(true);upd();if(url)load();
+initForm();loadForm();fillWeeks(true);upd();TM.init();if(url)load();
 Outbox.init(async it=>post(it),(n,left)=>{toast('✓ '+n+' data offline terkirim'+(left?', sisa '+left:''));load()});
 </script>
 <script src="./awb-ui.js"></script>
