@@ -69,6 +69,7 @@ td.a{background:var(--leaf-wash,#f3f8ec);color:var(--p);font-weight:700}tr.cl{cu
 label.ms-i{display:flex;align-items:center;gap:12px;margin:0;font-size:.92rem;font-weight:700;color:var(--tx);text-transform:none;cursor:pointer}
 .ms-i input{width:20px;height:20px;min-height:0;padding:0;flex:none;accent-color:#2563eb}
 .ms-i small{font-weight:600;color:var(--mu);font-size:.75rem}
+.tmprog{margin-top:10px;font-size:.78rem;color:var(--mt)}.tmprog .bar{height:6px;border-radius:99px;background:#e5e7eb;overflow:hidden;margin-top:6px}.tmprog .bar i{display:block;height:100%;width:0;background:var(--lf,#2c5016);border-radius:99px;transition:width .3s}.tmprog .bar.ind i{width:35%;animation:tmind 1.2s ease-in-out infinite}@keyframes tmind{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}.tmgh select:disabled{background:#f3f4f6;opacity:1}
 .tmgh{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tmgh select{flex:1;min-height:44px;border:1.5px solid var(--ln2);border-radius:10px;background:#fff;color:var(--mt);font:700 .85rem var(--fn);padding:0 14px}.tmgh.need select{border-color:var(--gold,#b8893b)}.tmgh button{flex:1;min-height:44px;border:1.5px solid var(--ln2);border-radius:10px;background:#fff;color:var(--mt);font:700 .85rem var(--fn);cursor:pointer}
 .tmgh button.on{background:var(--lfs);border-color:var(--lf);color:var(--lfd)}.tmgh.need button{border-color:var(--gold,#b8893b)}
 .tmd{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;font-weight:700;padding:3px 10px;border-radius:99px;margin:2px 6px 0 0;background:#eef1ea;color:var(--mt)}.tmd::before{content:'';width:8px;height:8px;border-radius:50%;background:#aeb8a4}
@@ -418,7 +419,7 @@ const rowD=(d,j)=>{if(+j>=6)return d;const p=d.split('-'),x=new Date(+p[0],+p[1]
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}};
 let devs=ld('tm_devs',{}),raw=ld('tm_raw',{}),sent=ld('tm_sent',{}),qfull=ld('tm_full',[]);
 const persist=()=>{localStorage.setItem('tm_devs',JSON.stringify(devs));localStorage.setItem('tm_raw',JSON.stringify(raw));localStorage.setItem('tm_sent',JSON.stringify(sent));localStorage.setItem('tm_full',JSON.stringify(qfull))};
-const known=new Map(),live=new Set(),liveVal=new Map(),syncing=new Set();let busy=false;
+const known=new Map(),live=new Set(),liveVal=new Map(),syncing=new Set(),prog=new Map(),unlock=new Set();let busy=false;
 const p2=n=>String(n).padStart(2,'0');
 const ymdT=t=>{const d=new Date(t*1000);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const fmtS=t=>fmtT(t)+':'+p2(new Date(t*1000).getSeconds());
@@ -506,7 +507,13 @@ async function sendFull(){
 function resolve(dev){
   const fb='alat-'+dev.id.slice(0,6);
   let n=Object.keys(devs).find(k=>devs[k].id===dev.id)||(dev.name&&devs[dev.name]?dev.name:null)||(devs[fb]?fb:null);
-  if(n&&dev.name&&n!==dev.name&&/^alat-/.test(n)&&!devs[dev.name]){devs[dev.name]=devs[n];raw[dev.name]=raw[n]||[];delete devs[n];delete raw[n];n=dev.name}
+  if(n&&dev.name&&n!==dev.name&&/^alat-/.test(n)){
+    if(!devs[dev.name]){devs[dev.name]=devs[n];raw[dev.name]=raw[n]||[]}
+    else{if(!devs[dev.name].gh&&devs[n].gh)devs[dev.name].gh=devs[n].gh;raw[dev.name]=(raw[dev.name]||[]).concat(raw[n]||[])}
+    const old=n;delete devs[old];delete raw[old];n=dev.name;
+    if(url){const it={action:'alat_del',perangkat:old};post(it).then(ok=>{if(!ok&&window.Outbox)Outbox.add(it)})}
+    if(devs[n].gh)syncAlat(n);
+  }
   if(!n){n=dev.name||fb;devs[n]={id:dev.id,gh:''}}
   devs[n].id=dev.id;return n;
 }
@@ -534,7 +541,7 @@ async function pull(devArg){
     c=await (await srv.getPrimaryService(SVC)).getCharacteristic(CHR);
     const wr=a=>{const u=Uint8Array.from(a);return c.properties.writeWithoutResponse?c.writeValueWithoutResponse(u):c.writeValue(u)};
     const arr=raw[name]||[],last=devs[name].re?0:Math.max(arr.length?arr[arr.length-1][0]:0,devs[name].lt||0),tz=new Date().getTimezoneOffset()*60;
-    const rows=[];let tmo,fin,dt0=null,D=0,fut=0;
+    const rows=[];let tmo,fin,dt0=null,D=0,fut=0;const T0=Date.now();prog.set(name,{n:0,t0:T0,last,now:Math.floor(T0/1000),oldest:0});
     const done=new Promise(res=>{
       fin=()=>{clearTimeout(tmo);res()};
       const arm=()=>{clearTimeout(tmo);tmo=setTimeout(fin,12000)};
@@ -549,6 +556,7 @@ async function pull(devArg){
         if(rw<1577836800||t<=last+120){wr([0x35,0,0]).catch(()=>{});setTimeout(fin,300);return}
         if(t>Math.floor(Date.now()/1000)+300){fut++;return}
         rows.push([t,v.getInt16(7,true)/100,v.getUint16(9,true)/100,v.getUint16(11,true)]);
+        {const P=prog.get(name);if(P){P.n=rows.length;P.oldest=t;if(rows.length%10===0)updProg(name)}}
         if(rows.length%25===0)msg(name+': '+rows.length+' data terbaca...');
       };
       c.addEventListener('characteristicvaluechanged',hist);
@@ -572,7 +580,7 @@ async function pull(devArg){
     }
     delete devs[name].re;persist();
     lastErr='';
-    let m=rows.length?`${name}: ${rows.length} data baru.`:`${name}: tidak ada data baru.`;
+    let m=rows.length?`${name}: ${rows.length} data baru (dibaca dalam ${fmtD((Date.now()-T0)/1000)}).`:`${name}: tidak ada data baru.`;
     if(fut)m+=` ${fut} data berwaktu masa depan diabaikan (jam alat pernah kacau).`;
     if(!devs[name].gh)m+=' Pilih lokasi alat ini supaya datanya masuk ke Sheet.';
     else{const k=await sendSheet();if(!lastErr)m+=k>0?` ${k} pembacaan terjadwal dikirim ke Sheet.`:k<0?' Belum connect ke Sheets, data tersimpan di HP.':' Tidak ada pembacaan terjadwal baru untuk dikirim.'}
@@ -585,7 +593,7 @@ async function pull(devArg){
     msg('Gagal: '+e.message+'. Dekatkan HP ke alat, lalu coba lagi.','e');
     try{dev.gatt.disconnect()}catch(_){}
   }
-  syncing.delete(name);if(!dev.gatt.connected)live.delete(name);busy=false;$('tmGo').disabled=false;render();
+  syncing.delete(name);prog.delete(name);if(!dev.gatt.connected)live.delete(name);busy=false;$('tmGo').disabled=false;render();
 }
 
 async function ping(){
@@ -603,18 +611,54 @@ function updLive(n){
   document.querySelectorAll('[data-val]').forEach(e=>{if(e.dataset.val===n&&l)e.textContent=vtxt(l.c,l.h)});
   document.querySelectorAll('[data-lvs]').forEach(e=>{if(e.dataset.lvs===n)e.textContent=l?`Langsung dari alat · ${l.b} mV · ${Math.max(0,Math.round((Date.now()-l.t)/1000))} detik lalu`:'Menunggu data langsung dari alat...'});
 }
-function lokOpts(cur){
+function lokOpts(cur,self){
+  const who={};for(const k in devs)if(devs[k].gh&&k!==self)who[devs[k].gh]=k;
   let h=`<option value=""${cur?'':' selected'}>Pilih lokasi alat...</option>`;
   if(cur&&LOKS.indexOf(cur)<0)h+=`<option value="${esc(cur)}" selected>${esc(cur)} (lama, pilih valve)</option>`;
-  for(const [t,a] of LOKGRP)h+=`<optgroup label="${t}">`+a.map(x=>`<option value="${x}"${x===cur?' selected':''}>${x}</option>`).join('')+'</optgroup>';
+  for(const [t,a] of LOKGRP)h+=`<optgroup label="${t}">`+a.map(x=>`<option value="${x}"${x===cur?' selected':''}>${x}${who[x]?' · dipakai '+esc(who[x]):''}</option>`).join('')+'</optgroup>';
   return h;
 }
+const fmtD=x=>x>=60?Math.floor(x/60)+' mnt '+Math.round(x%60)+' dtk':Math.round(x)+' dtk';
+function syncAlat(n){
+  if(!url||!devs[n])return;
+  const it={action:'alat',rows:[{perangkat:n,lokasi:devs[n].gh||''}]};
+  post(it).then(ok=>{if(!ok&&window.Outbox)Outbox.add(it)});
+}
+function forgetDev(n){
+  try{const k=known.get(n);if(k){try{k.gatt.disconnect()}catch(_){}if(k.forget)k.forget()}}catch(_){}
+  known.delete(n);live.delete(n);liveVal.delete(n);syncing.delete(n);prog.delete(n);unlock.delete(n);delete devs[n];delete raw[n];persist();
+  if(url){const it={action:'alat_del',perangkat:n};post(it).then(ok=>{if(!ok&&window.Outbox)Outbox.add(it)})}
+}
 function setLok(n,g){
-  if(!devs[n])return;devs[n].gh=g;persist();render();
-  const it={action:'alat',rows:[{perangkat:n,lokasi:g}]};
-  if(url)post(it).then(ok=>{if(!ok&&window.Outbox)Outbox.add(it)});
+  if(!devs[n])return;
+  if(g){
+    const other=Object.keys(devs).find(k=>k!==n&&devs[k].gh===g);
+    if(other){
+      if(!confirm(`Lokasi ${g} sekarang dipakai ${other}.\n\nPakai ${n} sebagai penggantinya? ${other} akan dihapus dari daftar. Data yang sudah ada di Sheet tetap aman.`)){render();return}
+      forgetDev(other);
+    }
+  }
+  unlock.delete(n);devs[n].gh=g;persist();render();
+  syncAlat(n);
   if(!g)return;
   lastErr='';sendSheet().then(k=>lastErr?msg(lastErr,'e'):msg(k>0?`${n} masuk ${g}. ${k} pembacaan dikirim ke Sheet.`:k<0?'Belum connect ke Sheets, data tersimpan di HP.':`${n} masuk ${g}.`,'s'));
+}
+function mergeDev(n,o){
+  if(!devs[n]||!devs[o])return;
+  if(!confirm(`Gabungkan ${n} dengan ${o}?\n\n${n} memakai lokasi ${devs[o].gh} dan ${o} dihapus dari daftar. Pilih ini hanya kalau keduanya alat yang sama.`))return;
+  const g=devs[o].gh;forgetDev(o);setLok(n,g);
+}
+function updProg(n){
+  const P=prog.get(n);if(!P)return;
+  const el=[...document.querySelectorAll('[data-prog]')].find(x=>x.dataset.prog===n);if(!el)return;
+  const sec=(Date.now()-P.t0)/1000,rate=sec>0?P.n/sec:0;
+  let pct=null,eta='';
+  if(P.last>0&&P.now>P.last&&P.oldest)pct=Math.max(0,Math.min(99,(P.now-P.oldest)/(P.now-P.last)*100));
+  if(pct!==null&&pct>3)eta=' · sisa ±'+fmtD(sec*(100-pct)/pct);
+  const t=P.n?`${P.n} data · ${rate.toFixed(1)}/detik · ${fmtD(sec)}${P.oldest?' · sudah mundur ke '+fmtT(P.oldest):''}${pct!==null?' · '+Math.round(pct)+'%'+eta:''}`:'Membaca memori alat...';
+  const tx=el.querySelector('.tt'),bar=el.querySelector('.bar'),fi=el.querySelector('.bar i');
+  if(tx)tx.textContent=t;
+  if(bar&&fi){if(pct!==null){bar.classList.remove('ind');fi.style.width=pct+'%'}else bar.classList.add('ind')}
 }
 function applyAlat(al){
   const pend=(window.Outbox?Outbox.pending():[]).filter(it=>it.action==='alat'||it.action==='alat_del').map(it=>it.action==='alat'?it.rows[0].perangkat:it.perangkat);
@@ -628,14 +672,17 @@ function render(){
   const q=$('tmQ');if(q)q.textContent=qfull.length?qfull.length+' data lengkap menunggu dikirim ke Sheet.':'Semua data lengkap sudah dicadangkan ke Sheet.';
   const ns=Object.keys(devs).sort();
   el.innerHTML=ns.length?ns.map(n=>{
+    const cand=devs[n].gh?[]:Object.keys(devs).filter(k=>k!==n&&/^alat-/.test(k)&&devs[k].gh),mg=cand.length?`<div class="tmm" style="margin:8px 0 4px">Alat lama tanpa nama? Gabungkan supaya lokasi tidak perlu dipilih ulang:</div>`+cand.slice(0,3).map(k=>`<button class="tmb" style="margin-bottom:6px" data-a="merge" data-n="${esc(n)}" data-o="${esc(k)}">Alat ini = ${esc(k)} (${esc(devs[k].gh)})</button>`).join(''):'';
     const d=devs[n],on=live.has(n),sy=syncing.has(n),lv=on?liveVal.get(n):null,ar=raw[n]||[],lt=ar.length?ar[ar.length-1]:null,kn=known.has(n),E=esc(n);
     const act=on&&!sy?`<button class="tmb" data-a="pull" data-n="${E}">Ambil data</button><button class="tmb" data-a="dc" data-n="${E}">Putuskan</button>`
       :`<button class="tmb p" data-a="pull" data-n="${E}"${sy?' disabled':''}>${sy?'Sedang mengambil data...':kn?'Sambungkan & ambil data':'Cari alat & ambil data'}</button>`;
     return `<div class="tmc"><div class="tmh"><div class="tmi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div><div style="flex:1;min-width:0"><h3>${E}</h3><div>${on?'<span class="tmd on">Tersambung</span>':'<span class="tmd">Terputus</span>'}${kn&&!on?'<span class="tmd kn">Alat dikenal</span>':''}</div></div></div>
       <div class="tmv" data-val="${E}">${lv?vtxt(lv.c,lv.h):lt?vtxt(lt[1],lt[2]):'-'}</div>
       <div class="tmm" data-lvs="${E}">${on?(lv?`Langsung dari alat · ${lv.b} mV · ${Math.max(0,Math.round((Date.now()-lv.t)/1000))} detik lalu`:'Menunggu data langsung dari alat...'):lt?'Pembacaan terakhir '+fmtT(lt[0]):'Belum ada data'}</div>
-      <div class="tmgh${d.gh?'':' need'}"><select data-a="gh" data-n="${E}">${lokOpts(d.gh)}</select></div>
-      ${d.gh?'':'<div class="tmm" style="margin-top:6px">Pilih lokasi supaya data alat ini masuk ke Sheet.</div>'}
+      ${mg}
+      <div class="tmgh${d.gh?'':' need'}"><select data-a="gh" data-n="${E}"${d.gh&&!unlock.has(n)?' disabled':''}>${lokOpts(d.gh,n)}</select></div>
+      ${!d.gh?'<div class="tmm" style="margin-top:6px">Pilih lokasi supaya data alat ini masuk ke Sheet. Lokasi lalu dikunci untuk alat ini.</div>':unlock.has(n)?'<div class="tmm" style="margin-top:6px">Memilih lokasi yang sudah dipakai alat lain berarti alat ini menggantikannya.</div>':`<div class="tmm" style="margin-top:6px">Lokasi dikunci. <button class="tmlk" style="color:var(--mt);padding:2px 4px" data-a="unlock" data-n="${E}">Ubah</button></div>`}
+      ${sy?`<div class="tmprog" data-prog="${E}"><div class="tt">Membaca memori alat...</div><div class="bar ind"><i></i></div></div>`:''}
       <div class="tmr">${act}</div>
       <div style="text-align:right;margin-top:4px"><button class="tmlk" data-a="forget" data-n="${E}">Lupakan alat ini</button></div></div>`}).join('')
     :'<div class="tmc tmempty"><div class="tmi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div>Belum ada alat.<br>Tekan <b>Ambil data dari alat</b>, lalu pilih alat bernama BTE_xxxxxx.</div>';
@@ -646,10 +693,10 @@ function init(){
     if(a==='pull'){const k=known.get(n);if(!k)msg('Pilih alat ini dari daftar Bluetooth (sekali saja, selama halaman tidak dimuat ulang).');pull(k)}
     else if(a==='dc'){try{known.get(n).gatt.disconnect()}catch(_){}}
     else if(a==='gh'){}
+    else if(a==='merge'){mergeDev(n,b.dataset.o)}
+    else if(a==='unlock'){unlock.add(n);render()}
     else if(a==='forget'&&confirm('Lupakan '+n+' dari daftar alat (HP ini dan daftar alat di Sheet)?\n\nData yang sudah ada di Sheet tidak berubah dan memori alatnya tidak diubah.')){
-      try{const k=known.get(n);if(k){try{k.gatt.disconnect()}catch(_){}if(k.forget)k.forget()}}catch(_){}
-      known.delete(n);live.delete(n);liveVal.delete(n);delete devs[n];delete raw[n];persist();render();
-      {const it={action:'alat_del',perangkat:n};if(url)post(it).then(ok=>{if(!ok&&window.Outbox)Outbox.add(it)})}
+      forgetDev(n);render();
     }
   });
   $('tmList').addEventListener('change',e=>{const sl=e.target.closest('select[data-a="gh"]');if(sl)setLok(sl.dataset.n,sl.value)});

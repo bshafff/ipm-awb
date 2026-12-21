@@ -2,7 +2,7 @@
 const DEFAULT_URLS = {
   hpt:       'https://script.google.com/macros/s/AKfycbyOtfKILBzOP_i7w9kTj0-tsJEQmhkW_tnmpF0MMdnRTlDDEctQ12uejKjR8Sbw0j4WTw/exec',
   pestisida: 'https://script.google.com/macros/s/AKfycbwrRcfT2V7qp_1oso5QTkgl6F6uin5M5_iVpUXa3YrjdB_3kdu65WwNWCafMBB7viTL/exec',
-  suhu:      'https://script.google.com/macros/s/AKfycbwjQjQCfKgN2-Iz53tK04KkbxICNeHCRzk7V50kq9No-ogvF_G5s6NC81t5C0L_UkA7/exec'
+  suhu:      'https://script.google.com/macros/s/AKfycbyW08j2iJn5ItmSJYj2oIENl_RhCVkwXtbMih3k7WQYUd2IMRhRY_vd7NSv0g7agZo5BA/exec'
 };
 
 const APP_VERSION_KEY = 'ipm_awb_app_version_v1';
