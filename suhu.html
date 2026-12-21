@@ -103,7 +103,7 @@ label.ms-i{display:flex;align-items:center;gap:12px;margin:0;font-size:.92rem;fo
 <div class="hdr">
   <img src="LOGO_AWB.png" alt="" onerror="this.style.display='none'">
   <h1>🌡️ SUHU & KELEMBAPAN</h1>
-  <p>PT. Agri Wangi Berry · GH 1 & GH 2</p>
+  <p>PT. Agri Wangi Berry · GH 1, GH 2, Prosesing & Kantor</p>
   <div class="hbtn">
     <a href="./index.html">🏠 Menu</a>
     <button onclick="connect()" id="cbtn">☁️ Connect Sheets</button>
@@ -122,7 +122,7 @@ label.ms-i{display:flex;align-items:center;gap:12px;margin:0;font-size:.92rem;fo
 <div class="tab on" id="in">
   <div class="card">
     <div class="row">
-      <div><label>Greenhouse</label><div class="seg" id="inGH"><button class="on" onclick="setGH('GH1')">GH 1</button><button onclick="setGH('GH2')">GH 2</button></div></div>
+      <div><label>Lokasi</label><select id="inGH" onchange="setGH(this.value)"></select></div>
       <div><label>Tanggal</label><input type="date" id="inDate" onchange="loadForm()"></div>
     </div>
   </div>
@@ -178,8 +178,8 @@ label.ms-i{display:flex;align-items:center;gap:12px;margin:0;font-size:.92rem;fo
 
 <div class="tab" id="im">
   <div class="card">
-    <div class="istep"><div class="snum">1</div><div class="sbody"><h4>Siapkan file</h4><p>Pakai template dengan kolom seperti Google Sheet. Tab bernama GH1 / GH2 di dalam file otomatis dikenali.</p><div class="dls"><button class="btn-dl" onclick="tpl(false)">📄 Template Excel (GH1 + GH2)</button><button class="btn-dl" onclick="tpl(true)">📄 Template CSV</button></div></div></div>
-    <div class="istep"><div class="snum">2</div><div class="sbody"><h4>Pilih file</h4><p>Pilihan greenhouse di bawah dipakai kalau tab di file tidak bernama GH1/GH2.</p><select id="imGH"><option>GH1</option><option>GH2</option></select>
+    <div class="istep"><div class="snum">1</div><div class="sbody"><h4>Siapkan file</h4><p>Pakai template dengan kolom seperti Google Sheet. Tab yang namanya sama dengan lokasi (GH1 Valve 1, Kantor, dll) otomatis dikenali.</p><div class="dls"><button class="btn-dl" onclick="tpl(false)">📄 Template Excel (semua lokasi)</button><button class="btn-dl" onclick="tpl(true)">📄 Template CSV</button></div></div></div>
+    <div class="istep"><div class="snum">2</div><div class="sbody"><h4>Pilih file</h4><p>Pilihan lokasi di bawah dipakai kalau tidak ada tab yang bernama sesuai lokasi (misalnya file CSV).</p><select id="imGH"></select>
       <label class="uz" for="imFile"><div class="ic">📥</div><div class="ut">Ketuk untuk memilih file</div><div class="us" id="imName">Excel (.xlsx, .xls) atau CSV</div></label>
       <input type="file" id="imFile" accept=".xlsx,.xls,.csv" style="display:none" onchange="$('imName').textContent=this.files[0]?this.files[0].name:'Excel (.xlsx, .xls) atau CSV';readFile(this.files[0])"></div></div>
     <div class="istep"><div class="snum">3</div><div class="sbody"><h4>Cek lalu import</h4><div id="imPrev"></div><button class="btn" id="imBtn" style="display:none;width:100%;margin-top:8px" onclick="runImport()">🚀 Import ke Google Sheets</button></div></div>
@@ -205,7 +205,7 @@ HOURS.forEach(h=>KEYS.push('t'+h,'rh'+h));
 let url=localStorage.getItem('suhu_url')||'';
 let DATA=JSON.parse(localStorage.getItem('suhu_cache')||'{"GH1":{},"GH2":{}}');
 TABSALL.forEach(g=>{if(!DATA[g])DATA[g]={}});
-let gh='GH1', charts={}, parsed=[];
+let gh='GH1 Valve 1', charts={}, parsed=[];
 const $=id=>document.getElementById(id);
 
 const U=s=>{const[p,q,r]=s.split('-').map(Number);return Date.UTC(p,q-1,r)};
@@ -238,12 +238,12 @@ async function load(){
   if(!url)return toast('Belum connect ke Sheets (data lokal)');
   try{const j=await (await fetch(url)).json();
     TABSALL.forEach(g=>{DATA[g]={};(j[g]||[]).forEach(r=>DATA[g][r.tanggal]=r)});
-    Outbox.pending().forEach(it=>{if(!DATA[it.gh])return;if(it.action==='delete')delete DATA[it.gh][it.tanggal];else DATA[it.gh][it.tanggal]=it});cache();refresh();try{TM.applyAlat(j.alat||{})}catch(_){}toast('✓ Data dimuat')}catch(e){toast('Gagal memuat (offline?) — pakai data lokal')}
+    (window.Outbox?Outbox.pending():[]).forEach(it=>{if(!DATA[it.gh])return;if(it.action==='delete')delete DATA[it.gh][it.tanggal];else DATA[it.gh][it.tanggal]=it});cache();refresh();try{TM.applyAlat(j.alat||{})}catch(_){}toast('✓ Data dimuat')}catch(e){toast('Gagal memuat (offline?) — pakai data lokal')}
 }
 async function post(o){if(!url)return false;try{const c=new AbortController();setTimeout(()=>c.abort(),20000);await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o),signal:c.signal});return true}catch(e){return false}}
 function refresh(){loadForm();if($('db').classList.contains('on'))renderDB();if($('dt').classList.contains('on'))renderTable()}
 
-function setGH(g){gh=g;document.querySelectorAll('#inGH button').forEach((b,i)=>b.classList.toggle('on',['GH1','GH2'][i]==g));loadForm()}
+function setGH(g){gh=g;$('inGH').value=g;loadForm()}
 function initForm(){
   const IC={'06':'🌅','09':'☀️','12':'🌞','15':'🌤️','18':'🌇','21':'🌙','00':'🌌','03':'🌠'};
   $('inGrid').innerHTML=HOURS.map(h=>`<div class="hcard"><div class="hhead"><span class="hname">${IC[h]} Jam ${h}:00</span><span class="hval" id="sv${h}">-</span></div><div class="hbody">
@@ -267,13 +267,13 @@ async function save(){
   const r=formRec();if(!r.tanggal)return toast('Pilih tanggal dulu');
   if(KEYS.every(k=>r[k]===''))return toast('Isi minimal satu pembacaan');
   DATA[gh][r.tanggal]=r;cache();
-  if(url){const it={action:'submit',...r};const ok=await post(it);if(!ok)Outbox.add(it);toast(ok?'✓ Tersimpan & dikirim ke Sheets':'📴 Belum ada sinyal — tersimpan di HP, otomatis terkirim nanti');setTimeout(load,1200)}
+  if(url){const it={action:'submit',...r};const ok=await post(it);if(!ok&&window.Outbox)Outbox.add(it);toast(ok?'✓ Tersimpan & dikirim ke Sheets':'📴 Belum ada sinyal — tersimpan di HP, otomatis terkirim nanti');setTimeout(load,1200)}
   else toast('✓ Tersimpan di browser (lokal)');
 }
 async function del(){
   const d=$('inDate').value;if(!d||!confirm('Hapus data '+gh+' '+dFull(d)+'?'))return;
   delete DATA[gh][d];cache();loadForm();
-  if(url){const it={action:'delete',gh,tanggal:d};if(!await post(it))Outbox.add(it);setTimeout(load,1200)}toast('✓ Dihapus');
+  if(url){const it={action:'delete',gh,tanggal:d};if(!await post(it)&&window.Outbox)Outbox.add(it);setTimeout(load,1200)}toast('✓ Dihapus');
 }
 
 function weeksOf(ym){
@@ -351,7 +351,7 @@ function renderTable(){
     h+=`<tr class="cl" onclick="edit('${g}','${d}')"><td>${i+1}</td><td>${dFull(d)}</td><td>${hari(d)}</td>`+HOURS.map(x=>{const t=nv(r['t'+x]),rh=nv(r['rh'+x]);return `<td class="${t>=T_HI?'hi':''}">${f1(t)}</td><td class="${rh>=RH_HI?'hi':''}">${f1(rh)}</td>`}).join('')+`<td class="a">${f1(rAvg(r,'t'))}</td><td class="a">${f1(rAvg(r,'rh'))}</td></tr>`});
   $('dtTable').innerHTML=rows.length?h+'</table>':'<p class="mu">Belum ada data di bulan ini.</p>';
 }
-function edit(g,d){setGH(g);$('inDate').value=d;loadForm();tab('in',document.querySelector('.tabs button'))}
+function edit(g,d){if(AREAS.includes(g))return toast('GH 1 / GH 2 rata-rata otomatis. Edit lewat data valve.');setGH(g);$('inDate').value=d;loadForm();tab('in',document.querySelector('.tabs button'))}
 
 function pDate(v){
   if(v instanceof Date)return iso(Date.UTC(v.getFullYear(),v.getMonth(),v.getDate()));
@@ -366,8 +366,10 @@ function readFile(f){
   if(!f)return;const rd=new FileReader();
   rd.onload=e=>{
     const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array',cellDates:true});parsed=[];let skip=0;
+    const key=x=>String(x).replace(/\s/g,'').toUpperCase(), lokOf=n=>LOKS.find(t=>key(t)===key(n));
+    const adaLok=wb.SheetNames.some(lokOf), isArea=n=>AREAS.includes(key(n)), adaGH=wb.SheetNames.some(isArea);
     wb.SheetNames.forEach(n=>{
-      const m=n.replace(/\s/g,'').toUpperCase().match(/GH([12])/),g=m?'GH'+m[1]:(wb.SheetNames.length==1||!/GH/i.test(wb.SheetNames.join()))?$('imGH').value:null;
+      const g=lokOf(n)||(!adaLok&&!isArea(n)&&!/^(sensor|data lengkap|alat|petunjuk)$/i.test(n.trim())?$('imGH').value:null);
       if(!g)return;
       const a=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:'',raw:true});
       const hi=a.findIndex(r=>r.some(c=>/tanggal/i.test(c)));if(hi<0)return;
@@ -378,31 +380,28 @@ function readFile(f){
         if(KEYS.some(k=>o[k]!==''))parsed.push(o);
       });
     });
-    const c={GH1:0,GH2:0};parsed.forEach(r=>c[r.gh]++);
-    $('imPrev').innerHTML=`<p><b>${parsed.length}</b> baris valid (GH1: ${c.GH1}, GH2: ${c.GH2})${skip?`, ${skip} baris dilewati (tanggal tidak terbaca)`:''}.</p>`;
+    const c={};parsed.forEach(r=>c[r.gh]=(c[r.gh]||0)+1);
+    $('imPrev').innerHTML=`<p><b>${parsed.length}</b> baris valid${parsed.length?' ('+Object.keys(c).map(g=>g+': '+c[g]).join(', ')+')':''}${skip?`, ${skip} baris dilewati (tanggal tidak terbaca)`:''}.${adaGH?' Tab GH1 / GH2 tidak diimport karena dihitung dari data valve.':''}</p>`;
     $('imBtn').style.display=parsed.length?'block':'none';
   };rd.readAsArrayBuffer(f);
 }
 async function runImport(){
   parsed.forEach(r=>DATA[r.gh][r.tanggal]=r);cache();
-  if(url)for(const g of ['GH1','GH2']){const rows=parsed.filter(r=>r.gh==g);for(let i=0;i<rows.length;i+=100){toast(`☁️ Kirim ${g}: ${Math.min(i+100,rows.length)}/${rows.length}`);await post({action:'bulk',gh:g,rows:rows.slice(i,i+100)});await new Promise(r=>setTimeout(r,1500))}}
+  if(url)for(const g of TABSALL){const rows=parsed.filter(r=>r.gh==g);for(let i=0;i<rows.length;i+=100){toast(`☁️ Kirim ${g}: ${Math.min(i+100,rows.length)}/${rows.length}`);if(!await post({action:'bulk',gh:g,rows:rows.slice(i,i+100)}))return toast('Gagal kirim '+g+'. Cek sinyal, lalu tekan Import lagi.');await new Promise(r=>setTimeout(r,1500))}}
   toast('✓ Import selesai');parsed=[];$('imPrev').innerHTML='';$('imBtn').style.display='none';$('imFile').value='';if(url)setTimeout(load,1500);else refresh();
 }
 
 function tpl(csv){
   const H=['No','Tanggal','Hari'];HOURS.forEach(h=>H.push(`Jam ${h}:00 (°C)`,`Jam ${h}:00 (RH%)`));
-  const ex=(g,n)=>[[1,'2026-10-01','Kamis',9.5,75,28.4,52,30.1,45,22.3,60],[2,'2026-10-02','Jumat',10.2,78,27.9,55,29.5,48,21.8,63]].slice(0,n);
   if(csv){
-    const g=$('imGH').value,rows=[H].concat(ex(g,2).map(r=>r.slice(0,3).concat(r.slice(3))));
-    const t=rows.map(r=>r.join(',')).join('\n');
-    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download='template_suhu_'+g+'.csv';a.click();return;
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+H.join(',')],{type:'text/csv'}));a.download='template_suhu_'+$('imGH').value.replace(/ /g,'_')+'.csv';a.click();return;
   }
   const wb=XLSX.utils.book_new();
-  ['GH1','GH2'].forEach(g=>{const ws=XLSX.utils.aoa_to_sheet([H].concat(ex(g,2)));ws['!cols']=H.map((x,i)=>({wch:i==1?12:14}));XLSX.utils.book_append_sheet(wb,ws,g)});
+  LOKS.forEach(g=>{const ws=XLSX.utils.aoa_to_sheet([H]);ws['!cols']=H.map((x,i)=>({wch:i==1?12:14}));XLSX.utils.book_append_sheet(wb,ws,g)});
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([
     ['PETUNJUK TEMPLATE SUHU & KELEMBAPAN'],[''],
-    ['1. Isi data di tab GH1 dan GH2 (jangan ganti nama tab).'],
-    ['2. Mulai dari baris 2; baris contoh boleh dihapus. Header jangan diubah.'],
+    ['1. Isi data di tab sesuai lokasi (jangan ganti nama tab). Tab yang tidak dipakai biarkan kosong.'],
+    ['2. Mulai dari baris 2. Header jangan diubah.'],
     ['3. Kolom Tanggal: 2026-10-01, 1 Okt 2026, atau 01/10/2026 (hari/bulan/tahun).'],
     ['4. Kolom No dan Hari boleh dikosongkan; Hari terisi otomatis.'],
     ['5. Suhu dan RH berupa angka (desimal pakai titik atau koma). Kosongkan sel jika tidak ada pembacaan.'],
@@ -716,10 +715,11 @@ return{init,render,pull,ping,applyAlat,resend:async()=>{
 const lokLabel=g=>g==='GH1'?'GH 1 (rata-rata semua valve)':g==='GH2'?'GH 2 (rata-rata semua valve)':g.replace(/^GH(\d)/,'GH $1');
 $('dbGH').innerHTML=TABSALL.map(g=>`<option value="${g}">${lokLabel(g)}</option>`).join('')+'<option value="ALL">Bandingkan GH 1 & GH 2</option>';
 $('dtGH').innerHTML=TABSALL.map(g=>`<option value="${g}">${lokLabel(g)}</option>`).join('');
+$('inGH').innerHTML=$('imGH').innerHTML=LOKS.map(g=>`<option value="${g}">${g.replace(/^GH(\d)/,'GH $1')}</option>`).join('');
 const today=iso(Date.now()+7*36e5);
 $('inDate').value=today;$('dbMonth').value=today.slice(0,7);$('dtMonth').value=today.slice(0,7);
 initForm();loadForm();drawH();fillWeeks(true);upd();TM.init();if(url)load();
-Outbox.init(async it=>post(it),(n,left)=>{toast('✓ '+n+' data offline terkirim'+(left?', sisa '+left:''));load()});
+window.Outbox&&Outbox.init(async it=>post(it),(n,left)=>{toast('✓ '+n+' data offline terkirim'+(left?', sisa '+left:''));load()});
 </script>
 <script src="./awb-ui.js"></script>
 </body>
