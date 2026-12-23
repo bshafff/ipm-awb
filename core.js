@@ -2,7 +2,7 @@
 const DEFAULT_URLS = {
   hpt:       'https://script.google.com/macros/s/AKfycbyOtfKILBzOP_i7w9kTj0-tsJEQmhkW_tnmpF0MMdnRTlDDEctQ12uejKjR8Sbw0j4WTw/exec',
   pestisida: 'https://script.google.com/macros/s/AKfycbwrRcfT2V7qp_1oso5QTkgl6F6uin5M5_iVpUXa3YrjdB_3kdu65WwNWCafMBB7viTL/exec',
-  suhu:      'https://script.google.com/macros/s/AKfycbwjQjQCfKgN2-Iz53tK04KkbxICNeHCRzk7V50kq9No-ogvF_G5s6NC81t5C0L_UkA7/exec'
+  suhu:      'https://script.google.com/macros/s/AKfycbyW08j2iJn5ItmSJYj2oIENl_RhCVkwXtbMih3k7WQYUd2IMRhRY_vd7NSv0g7agZo5BA/exec'
 };
 
 const APP_VERSION_KEY = 'ipm_awb_app_version_v1';
@@ -13,7 +13,7 @@ const WELCOMED_KEY    = 'ipm_awb_welcomed_v1';
 // - Key di FORCE_FROM_CORE: kalau URL di core.js diganti, semua perangkat ikut pindah
 //   ke URL baru saat core.js terbaru termuat (tidak perlu Putuskan/Connect manual lagi).
 // - Key lain: hanya diisi kalau masih kosong (URL manual di perangkat tidak ditimpa).
-const FORCE_FROM_CORE = ['pestisida'];
+const FORCE_FROM_CORE = ['pestisida', 'suhu'];
 const URL_SIG_PREFIX  = 'ipm_awb_urlsig_';
 
 function injectUrl(name, storageKey, authKey) {

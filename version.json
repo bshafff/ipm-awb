@@ -1,5 +1,5 @@
 {
-  "version": "1.11.1",
-  "released": "2026-12-21",
-  "notes": "Suhu: Input dan Import per valve dan ruangan. GH 1 / GH 2 otomatis dari rata-rata valve (butuh Apps Script v4). Alat lama yang lokasinya sudah dipakai tidak muncul lagi."
+  "version": "1.11.3",
+  "released": "2026-12-23",
+  "notes": "Suhu: HP dan laptop satu ingatan. Alamat Sheet ikut core.js di semua perangkat, daftar alat + lokasi + waktu terakhir tiap alat dibaca tersimpan di Sheet (perangkat baru tidak membaca ulang dari awal). Butuh Apps Script v5."
 }

@@ -238,7 +238,7 @@ async function load(){
   if(!url)return toast('Belum connect ke Sheets (data lokal)');
   try{const j=await (await fetch(url)).json();
     TABSALL.forEach(g=>{DATA[g]={};(j[g]||[]).forEach(r=>DATA[g][r.tanggal]=r)});
-    (window.Outbox?Outbox.pending():[]).forEach(it=>{if(!DATA[it.gh])return;if(it.action==='delete')delete DATA[it.gh][it.tanggal];else DATA[it.gh][it.tanggal]=it});cache();refresh();try{TM.applyAlat(j.alat||{})}catch(_){}toast('✓ Data dimuat')}catch(e){toast('Gagal memuat (offline?) — pakai data lokal')}
+    (window.Outbox?Outbox.pending():[]).forEach(it=>{if(!DATA[it.gh])return;if(it.action==='delete')delete DATA[it.gh][it.tanggal];else DATA[it.gh][it.tanggal]=it});cache();refresh();try{TM.applyAlat(j.alat||{},j.last||{})}catch(_){}toast('✓ Data dimuat')}catch(e){toast('Gagal memuat (offline?) — pakai data lokal')}
 }
 async function post(o){if(!url)return false;try{const c=new AbortController();setTimeout(()=>c.abort(),20000);await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o),signal:c.signal});return true}catch(e){return false}}
 function refresh(){loadForm();if($('db').classList.contains('on'))renderDB();if($('dt').classList.contains('on'))renderTable()}
@@ -600,8 +600,8 @@ async function ping(){
   msg('Mengecek koneksi ke Sheet...');
   try{
     const j=await (await fetch(url+(url.includes('?')?'&':'?')+'ping=1')).json();
-    if(j&&j.v>=4){localStorage.setItem('tm_sheet',j.sheet||'');render();msg('Terhubung ke Sheet "'+(j.sheet||'?')+'". Apps Script sudah versi terbaru, siap menerima data alat.','s')}
-    else if(j&&(j.v||j.GH1||j.GH2))msg('Terhubung, tetapi Apps Script masih versi lama (belum mengenal lokasi valve, jam tiap 3 jam, dan GH1/GH2 otomatis dari valve), sehingga data alat ditolak. Tempel Code.gs terbaru, lalu Deploy > Manage deployments > New version.','e');
+    if(j&&j.v>=5){localStorage.setItem('tm_sheet',j.sheet||'');render();msg('Terhubung ke Sheet "'+(j.sheet||'?')+'". Apps Script sudah versi terbaru, siap menerima data alat.','s')}
+    else if(j&&(j.v||j.GH1||j.GH2))msg('Terhubung, tetapi Apps Script masih versi lama (belum mengenal lokasi valve, jam tiap 3 jam, GH1/GH2 otomatis, dan ingatan bersama antar perangkat), sehingga data alat ditolak. Tempel Code.gs terbaru, lalu Deploy > Manage deployments > New version.','e');
     else msg('Alamat itu menjawab tetapi bukan skrip suhu. Cek alamat /exec.','e');
   }catch(e){msg('Tidak bisa menghubungi Apps Script: '+e.message,'e')}
 }
@@ -659,10 +659,11 @@ function updProg(n){
   if(tx)tx.textContent=t;
   if(bar&&fi){if(pct!==null){bar.classList.remove('ind');fi.style.width=pct+'%'}else bar.classList.add('ind')}
 }
-function applyAlat(al){
+function applyAlat(al,lm){
   const pend=(window.Outbox?Outbox.pending():[]).filter(it=>it.action==='alat'||it.action==='alat_del').map(it=>it.action==='alat'?it.rows[0].perangkat:it.perangkat);
   let ch=0;
   for(const n in al){if(pend.indexOf(n)>=0)continue;if(!devs[n]){if(Object.keys(devs).some(k=>devs[k].gh===al[n]))continue;devs[n]={id:'',gh:al[n]};ch++}else if(devs[n].gh!==al[n]){devs[n].gh=al[n];ch++}}
+  if(lm)for(const n in lm){if(devs[n]&&lm[n]>(devs[n].lt||0)){devs[n].lt=lm[n];ch++}} // terakhir dibaca menurut Sheet: perangkat lain tidak membaca ulang dari awal
   if(ch){persist();render()}
 }
 function render(){
