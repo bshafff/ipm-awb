@@ -600,8 +600,8 @@ async function ping(){
   msg('Mengecek koneksi ke Sheet...');
   try{
     const j=await (await fetch(url+(url.includes('?')?'&':'?')+'ping=1')).json();
-    if(j&&j.v>=3){localStorage.setItem('tm_sheet',j.sheet||'');render();msg('Terhubung ke Sheet "'+(j.sheet||'?')+'". Apps Script sudah versi terbaru, siap menerima data alat.','s')}
-    else if(j&&(j.v||j.GH1||j.GH2))msg('Terhubung, tetapi Apps Script masih versi lama (belum mengenal lokasi valve dan jam tiap 3 jam), sehingga data alat ditolak. Tempel Code.gs terbaru, lalu Deploy > Manage deployments > New version.','e');
+    if(j&&j.v>=4){localStorage.setItem('tm_sheet',j.sheet||'');render();msg('Terhubung ke Sheet "'+(j.sheet||'?')+'". Apps Script sudah versi terbaru, siap menerima data alat.','s')}
+    else if(j&&(j.v||j.GH1||j.GH2))msg('Terhubung, tetapi Apps Script masih versi lama (belum mengenal lokasi valve, jam tiap 3 jam, dan GH1/GH2 otomatis dari valve), sehingga data alat ditolak. Tempel Code.gs terbaru, lalu Deploy > Manage deployments > New version.','e');
     else msg('Alamat itu menjawab tetapi bukan skrip suhu. Cek alamat /exec.','e');
   }catch(e){msg('Tidak bisa menghubungi Apps Script: '+e.message,'e')}
 }
@@ -662,7 +662,7 @@ function updProg(n){
 function applyAlat(al){
   const pend=(window.Outbox?Outbox.pending():[]).filter(it=>it.action==='alat'||it.action==='alat_del').map(it=>it.action==='alat'?it.rows[0].perangkat:it.perangkat);
   let ch=0;
-  for(const n in al){if(pend.indexOf(n)>=0)continue;if(!devs[n]){devs[n]={id:'',gh:al[n]};ch++}else if(devs[n].gh!==al[n]){devs[n].gh=al[n];ch++}}
+  for(const n in al){if(pend.indexOf(n)>=0)continue;if(!devs[n]){if(Object.keys(devs).some(k=>devs[k].gh===al[n]))continue;devs[n]={id:'',gh:al[n]};ch++}else if(devs[n].gh!==al[n]){devs[n].gh=al[n];ch++}}
   if(ch){persist();render()}
 }
 function render(){
