@@ -1,5 +1,5 @@
 {
-  "version": "1.11.3",
-  "released": "2026-12-23",
-  "notes": "Suhu: HP dan laptop satu ingatan. Alamat Sheet ikut core.js di semua perangkat, daftar alat + lokasi + waktu terakhir tiap alat dibaca tersimpan di Sheet (perangkat baru tidak membaca ulang dari awal). Butuh Apps Script v5."
+  "version": "1.12.0",
+  "released": "2026-12-30",
+  "notes": "Termometer: tab per area (GH 1, GH 2, Prosesing, Kantor), kartu per lokasi, status tampil di kartu alat."
 }

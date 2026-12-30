@@ -50,6 +50,15 @@ td.a{background:var(--leaf-wash,#f3f8ec);color:var(--p);font-weight:700}tr.cl{cu
 .mu{font-size:.78rem;color:var(--mu)}
 /* ===== tab Termometer: gaya IPM (hijau daun, kartu bulat, tombol pil) ===== */
 #tm{--lf:var(--leaf,#2d5016);--lfd:var(--leaf-deep,#1f3a0e);--lfs:var(--leaf-soft,#e6efdc);--ln:var(--line,#e1e7da);--ln2:var(--line-2,#cfd8c6);--mt:var(--muted,#66715f);--ik:var(--ink,#1b2a1d);--fn:var(--font,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif)}
+.tmtabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(66px,1fr));gap:6px;position:sticky;top:0;z-index:5;background:var(--bg,#f5f7f3);padding:8px 0}
+.tmtabs button{min-height:48px;border:1.5px solid var(--ln2);border-radius:10px;background:#fff;color:var(--mt);font:700 .85rem var(--fn);cursor:pointer;line-height:1.25}
+.tmtabs button small{display:block;font-size:.68rem;font-weight:600}
+.tmtabs button.on{background:var(--lf);border-color:var(--lf);color:#fff}
+.tmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px;margin-bottom:12px;align-items:start}
+.tmgrid .tmc{margin:0}.tmgrid .tmv{font-size:1.35rem;margin-top:8px}.tmgrid .tmr{margin-top:8px}.tmgrid .tmb{min-height:44px;padding:8px 10px;font-size:.84rem}
+.tmhd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.tmhd h3{margin:0;font-size:1rem;font-weight:800;color:var(--ik)}
+.tmst{font-size:.76rem;margin-top:8px;padding:7px 9px;border-radius:8px;background:#eef1ea;color:var(--ik)}.tmst.e{background:#fdecec;color:#9b1c1c}
+.tmset summary{font-size:.76rem;font-weight:700;color:var(--mt);cursor:pointer;padding:8px 0 0}
 .tmc{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
 .tmh{display:flex;align-items:center;gap:12px}
 .tmi{width:44px;height:44px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--lfs);color:var(--lf)}.tmi svg{width:22px;height:22px}
@@ -418,6 +427,9 @@ const rowD=(d,j)=>{if(+j>=6)return d;const p=d.split('-'),x=new Date(+p[0],+p[1]
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}};
 let devs=ld('tm_devs',{}),raw=ld('tm_raw',{}),sent=ld('tm_sent',{}),qfull=ld('tm_full',[]);
 const persist=()=>{localStorage.setItem('tm_devs',JSON.stringify(devs));localStorage.setItem('tm_raw',JSON.stringify(raw));localStorage.setItem('tm_sent',JSON.stringify(sent));localStorage.setItem('tm_full',JSON.stringify(qfull))};
+const stat={},openSet=new Set();let area=localStorage.getItem('tm_area')||'GH 1';
+const AREA=[['GH 1',LOKGRP[0][1]],['GH 2',LOKGRP[1][1]],['Prosesing',LOKGRP[2][1]],['Kantor',LOKGRP[3][1]]];
+const areaTab=g=>{const a=AREA.find(x=>x[1].includes(g));return a?a[0]:'Baru'};
 const known=new Map(),live=new Set(),liveVal=new Map(),syncing=new Set(),prog=new Map(),unlock=new Set();let busy=false;
 const p2=n=>String(n).padStart(2,'0');
 const ymdT=t=>{const d=new Date(t*1000);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
@@ -532,6 +544,7 @@ async function pull(devArg){
   }
   busy=true;$('tmGo').disabled=true;
   const name=resolve(dev);known.set(name,dev);hook(name,dev);persist();
+  delete stat[name];area=areaTab(devs[name].gh);
   let c,hist;
   try{
     msg('Menyambung ke '+name+'...');
@@ -587,9 +600,11 @@ async function pull(devArg){
     if(lastErr)m+=' ⚠ '+lastErr;else if(kf>0)m+=` ${kf} data lengkap dicadangkan ke Sheet.`;else if(kf<0&&qfull.length)m+=` ${qfull.length} data lengkap menunggu dikirim (Sheet belum terhubung atau offline).`;
     m+=' Alat tetap tersambung.';
     const cut=Date.now()/1000-3*864e5;raw[name]=(raw[name]||[]).filter(x=>x[0]>=cut);persist();
+    stat[name]={t:m.replace(name+': ','').replace(' Alat tetap tersambung.',''),e:!!lastErr,at:Date.now()};
     msg(m,lastErr?'e':'s');
   }catch(e){
-    msg('Gagal: '+e.message+'. Dekatkan HP ke alat, lalu coba lagi.','e');
+    stat[name]={t:'Gagal: '+e.message+'. Dekatkan HP ke alat, lalu coba lagi.',e:true,at:Date.now()};
+    msg(stat[name].t,'e');
     try{dev.gatt.disconnect()}catch(_){}
   }
   syncing.delete(name);prog.delete(name);if(!dev.gatt.connected)live.delete(name);busy=false;$('tmGo').disabled=false;render();
@@ -671,26 +686,39 @@ function render(){
   const cl=$('tmCloud');if(cl)cl.innerHTML=url?'<span class="awb-conn" style="font-size:.78rem">☁ Sheets terhubung'+(localStorage.getItem('tm_sheet')?' · '+esc(localStorage.getItem('tm_sheet')):'')+'</span>':'<span class="awb-conn off" style="font-size:.78rem">Belum connect Sheets, data hanya tersimpan di HP</span>';
   const q=$('tmQ');if(q)q.textContent=qfull.length?qfull.length+' data lengkap menunggu dikirim ke Sheet.':'Semua data lengkap sudah dicadangkan ke Sheet.';
   const ns=Object.keys(devs).sort();
-  el.innerHTML=ns.length?ns.map(n=>{
-    const cand=devs[n].gh?[]:Object.keys(devs).filter(k=>k!==n&&/^alat-/.test(k)&&devs[k].gh),mg=cand.length?`<div class="tmm" style="margin:8px 0 4px">Alat lama tanpa nama? Gabungkan supaya lokasi tidak perlu dipilih ulang:</div>`+cand.slice(0,3).map(k=>`<button class="tmb" style="margin-bottom:6px" data-a="merge" data-n="${esc(n)}" data-o="${esc(k)}">Alat ini = ${esc(k)} (${esc(devs[k].gh)})</button>`).join(''):'';
-    const d=devs[n],on=live.has(n),sy=syncing.has(n),lv=on?liveVal.get(n):null,ar=raw[n]||[],lt=ar.length?ar[ar.length-1]:null,kn=known.has(n),E=esc(n);
-    const act=on&&!sy?`<button class="tmb" data-a="pull" data-n="${E}">Ambil data</button><button class="tmb" data-a="dc" data-n="${E}">Putuskan</button>`
-      :`<button class="tmb p" data-a="pull" data-n="${E}"${sy?' disabled':''}>${sy?'Sedang mengambil data...':kn?'Sambungkan & ambil data':'Cari alat & ambil data'}</button>`;
-    return `<div class="tmc"><div class="tmh"><div class="tmi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div><div style="flex:1;min-width:0"><h3>${E}</h3><div>${on?'<span class="tmd on">Tersambung</span>':'<span class="tmd">Terputus</span>'}${kn&&!on?'<span class="tmd kn">Alat dikenal</span>':''}</div></div></div>
+  const loose=ns.filter(n=>areaTab(devs[n].gh)==='Baru');
+  const tabs=AREA.map(x=>x[0]).concat(loose.length?['Baru']:[]);
+  if(!tabs.includes(area))area=tabs[0];
+  const count=t=>{if(t==='Baru')return loose.length+' alat';const a=AREA.find(x=>x[0]===t)[1];return a.filter(g=>ns.some(n=>devs[n].gh===g)).length+'/'+a.length+' alat'};
+  const card=n=>{
+    const cand=devs[n].gh?[]:ns.filter(k=>k!==n&&/^alat-/.test(k)&&devs[k].gh),mg=cand.slice(0,3).map(k=>`<button class="tmb" style="margin-top:6px" data-a="merge" data-n="${esc(n)}" data-o="${esc(k)}">Alat ini = ${esc(k)} (${esc(devs[k].gh)})</button>`).join('');
+    const d=devs[n],on=live.has(n),sy=syncing.has(n),lv=on?liveVal.get(n):null,ar=raw[n]||[],lt=ar.length?ar[ar.length-1]:null,kn=known.has(n),E=esc(n),st=stat[n];
+    const need=areaTab(d.gh)==='Baru';
+    const act=on&&!sy?`<button class="tmb p" data-a="pull" data-n="${E}">Ambil data</button><button class="tmb" data-a="dc" data-n="${E}">Putuskan</button>`
+      :`<button class="tmb p" data-a="pull" data-n="${E}"${sy?' disabled':''}>${sy?'Mengambil data...':kn?'Sambungkan & ambil':'Cari alat & ambil'}</button>`;
+    const sel=`<div class="tmgh${need?' need':''}"><select data-a="gh" data-n="${E}"${d.gh&&!unlock.has(n)?' disabled':''}>${lokOpts(d.gh,n)}</select></div>${d.gh&&!unlock.has(n)?`<div class="tmm">Lokasi dikunci. <button class="tmlk" data-a="unlock" data-n="${E}">Ubah</button></div>`:''}`;
+    return `<div class="tmc"><div class="tmhd"><div><h3>${need?'Pilih lokasi':esc(d.gh)}</h3><div class="tmm">${E}</div></div>${on?'<span class="tmd on">Tersambung</span>':'<span class="tmd">Terputus</span>'}</div>
       <div class="tmv" data-val="${E}">${lv?vtxt(lv.c,lv.h):lt?vtxt(lt[1],lt[2]):'-'}</div>
-      <div class="tmm" data-lvs="${E}">${on?(lv?`Langsung dari alat · ${lv.b} mV · ${Math.max(0,Math.round((Date.now()-lv.t)/1000))} detik lalu`:'Menunggu data langsung dari alat...'):lt?'Pembacaan terakhir '+fmtT(lt[0]):'Belum ada data'}</div>
-      ${mg}
-      <div class="tmgh${d.gh?'':' need'}"><select data-a="gh" data-n="${E}"${d.gh&&!unlock.has(n)?' disabled':''}>${lokOpts(d.gh,n)}</select></div>
-      ${!d.gh?'<div class="tmm" style="margin-top:6px">Pilih lokasi supaya data alat ini masuk ke Sheet. Lokasi lalu dikunci untuk alat ini.</div>':unlock.has(n)?'<div class="tmm" style="margin-top:6px">Memilih lokasi yang sudah dipakai alat lain berarti alat ini menggantikannya.</div>':`<div class="tmm" style="margin-top:6px">Lokasi dikunci. <button class="tmlk" style="color:var(--mt);padding:2px 4px" data-a="unlock" data-n="${E}">Ubah</button></div>`}
+      <div class="tmm" data-lvs="${E}">${on?(lv?`Langsung dari alat · ${lv.b} mV`:'Menunggu data langsung dari alat...'):lt?'Pembacaan terakhir '+fmtT(lt[0]):'Belum ada data'}</div>
       ${sy?`<div class="tmprog" data-prog="${E}"><div class="tt">Membaca memori alat...</div><div class="bar ind"><i></i></div></div>`:''}
+      ${st&&!sy?`<div class="tmst${st.e?' e':''}" role="status"><b>${fmtT(st.at/1000).slice(11)}</b> ${esc(st.t)}</div>`:''}
+      ${need?sel+mg:''}
       <div class="tmr">${act}</div>
-      <div style="text-align:right;margin-top:4px"><button class="tmlk" data-a="forget" data-n="${E}">Lupakan alat ini</button></div></div>`}).join('')
-    :'<div class="tmc tmempty"><div class="tmi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/></svg></div>Belum ada alat.<br>Tekan <b>Ambil data dari alat</b>, lalu pilih alat bernama BTE_xxxxxx.</div>';
+      <details class="tmset" data-n="${E}"${openSet.has(n)?' open':''}><summary>Atur alat</summary>${need?'':sel}<button class="tmlk" data-a="forget" data-n="${E}">Lupakan alat ini</button></details></div>`};
+  let body;
+  if(area==='Baru')body=loose.map(card).join('');
+  else body=AREA.find(x=>x[0]===area)[1].map(g=>{const m=ns.filter(n=>devs[n].gh===g);return m.length?m.map(card).join(''):`<div class="tmc"><div class="tmhd"><h3>${g}</h3></div><div class="tmm" style="margin-top:6px">Belum ada alat di lokasi ini.</div><div class="tmr"><button class="tmb" data-a="add">Tambah alat</button></div></div>`}).join('');
+  el.innerHTML=`<div class="tmtabs">${tabs.map(t=>`<button class="${t===area?'on':''}" aria-pressed="${t===area}" data-a="area" data-n="${t}">${t}<small>${count(t)}</small></button>`).join('')}</div><div class="tmgrid">${body}</div>`;
+  const nav=document.querySelector('.tabs');
+  if(nav)el.querySelector('.tmtabs').style.top=((parseFloat(getComputedStyle(nav).top)||0)+nav.offsetHeight)+'px';
+  el.querySelectorAll('details').forEach(x=>x.addEventListener('toggle',()=>x.open?openSet.add(x.dataset.n):openSet.delete(x.dataset.n)));
 }
 function init(){
   $('tmList').addEventListener('click',e=>{
     const b=e.target.closest('button[data-a]');if(!b)return;const n=b.dataset.n,a=b.dataset.a;
-    if(a==='pull'){const k=known.get(n);if(!k)msg('Pilih alat ini dari daftar Bluetooth (sekali saja, selama halaman tidak dimuat ulang).');pull(k)}
+    if(a==='area'){area=n;localStorage.setItem('tm_area',n);render()}
+    else if(a==='add')pull();
+    else if(a==='pull'){const k=known.get(n);if(!k)msg('Pilih alat ini dari daftar Bluetooth (sekali saja, selama halaman tidak dimuat ulang).');pull(k)}
     else if(a==='dc'){try{known.get(n).gatt.disconnect()}catch(_){}}
     else if(a==='gh'){}
     else if(a==='merge'){mergeDev(n,b.dataset.o)}
