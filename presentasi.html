@@ -123,7 +123,7 @@ table.h td.c,table.h th.c{text-align:center}
       <button id="bPptx" onclick="exportPptx()">📥 Unduh PPTX</button>
       <button class="sec" onclick="load()">🔄 Muat ulang data</button>
     </div>
-    <p class="tip">Klik teks di slide untuk mengedit (tersimpan otomatis per periode). Slide <b>Reject Buah</b>, <b>Lebah &amp; Polinasi</b>, dan <b>Dokumentasi</b> berisi kotak gambar: klik kotaknya lalu pilih gambar, atau arahkan kursor ke kotak dan tekan <b>Ctrl+V</b> untuk menempel screenshot dari app lain. Untuk slide <b>Lebah &amp; Polinasi</b> tiap GH cukup 2 screenshot dari app Bee: (1) <b>Laporan Tren mingguan</b> GH itu — potong bagian kesimpulan + grafik kunjungan per hari, tempel di kotak kiri; (2) <b>Laporan Analisis Polinasi</b> GH itu — potong bagian Bunga × Kunjungan → Reject atau grafik per minggu, tempel di kotak kanan atas. Lalu isi 4 angka kunci dan kesimpulan dari kedua laporan itu.</p>
+    <p class="tip">Klik teks di slide untuk mengedit (tersimpan otomatis per periode). Slide <b>Reject Buah</b>, <b>Lebah &amp; Polinasi</b>, dan <b>Dokumentasi</b> berisi kotak gambar: klik kotaknya lalu pilih gambar, atau arahkan kursor ke kotak dan tekan <b>Ctrl+V</b> untuk menempel screenshot dari app lain. Untuk slide <b>Lebah &amp; Polinasi</b> tidak perlu isi angka atau kesimpulan lagi, karena laporan Bee sekarang sudah memuatnya. Kotak kiri: app Bee → <b>Trend</b> → <b>Laporan Tren</b> → <b>Mingguan</b> → pilih GH → <b>Buat laporan</b>, lalu screenshot halaman pertamanya. Kotak kanan: app Bee → <b>Polinasi</b> → <b>Analisis polinasi per bay</b> → pilih GH yang sama → <b>Laporan (gambar / PDF)</b>, lalu screenshot halaman pertamanya. Kalau minggu itu belum ada data flowering/reject baru, kotak kanan boleh dikosongkan.</p>
   </div>
   <div id="deck"><div class="card" style="text-align:center">Memuat data…</div></div>
 </div>
@@ -359,20 +359,17 @@ function buildSlides(a,b,pa,pb,mode){
     S.push(['Cyclamen Mite '+GHN[g],kp+`<div style="display:flex;gap:12px;margin-bottom:8px"><div class="cbox" style="width:440px;height:215px;margin:0"><canvas id="${idB}"></canvas></div><div class="cbox" style="width:440px;height:215px;margin:0"><canvas id="${idT}"></canvas></div></div>`+ed('cm'+g+'n',note,'cmn')]);
   });
 
-  /* Lebah & Polinasi per GH: cukup 2 screenshot dari app Bee.
-     Kiri  = Laporan Tren mingguan (kesimpulan + grafik kunjungan per hari,
-             sudah ada populasi & penanda kejadian penting; pruning tidak tampil).
-     Kanan = Laporan Analisis Polinasi (Bunga × Kunjungan → Reject / per minggu).
-     Atas  = 4 angka kunci dari kedua laporan itu. Bawah kanan = kesimpulan. */
+  /* Lebah & Polinasi per GH: laporan Bee sekarang sudah memuat kesimpulan,
+     angka kunci, grafik, dan kejadian penting, jadi slide ini hanya tempat
+     menempel screenshot halaman pertama kedua laporan itu. Tidak ada angka
+     atau kesimpulan yang perlu disalin ulang. */
   GHS.forEach(g=>{
-    const kotak=g==='GH1'?'6 kotak (K1–K6)':'5 kotak (K1–K5)';
-    const kp=(k,lbl,hint)=>`<div class="kb" style="height:98px;padding:9px 14px"><small style="font-size:15px">${lbl}</small>${ed('lb_'+g+'_'+k,'–','lbk')}<span style="font-size:13px">${hint}</span></div>`;
-    const kRow=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px">${kp('kunj','Kunjungan minggu ini','rata²/sesi · vs minggu lalu')}${kp('pop','Populasi koloni','terakhir · '+kotak)}${kp('flow','Flowering terakhir','rata² bunga per bay')}${kp('r2','r kunjungan → reject','jeda … minggu · n=…')}</div>`;
-    const kes=`<ul><li>Kunjungan &amp; populasi: … (kotak perlu perhatian: …)</li><li>Kejadian penting: … (semprot / koloni baru / ratu-lebah hilang / 0%)</li><li>Bunga ↔ kunjungan ↔ reject: …</li><li>Bay perlu dicek &amp; tindak lanjut: …</li></ul>`;
-    S.push(['Lebah & Polinasi '+GHN[g],kRow
-      +`<div style="display:flex;gap:12px">${slot('lebah_'+g+'_tren',440,428,'SS Laporan Tren mingguan '+GHN[g]+'<br>kesimpulan + grafik kunjungan per hari')}`
-      +`<div><div style="margin-bottom:10px">${slot('lebah_'+g+'_polinasi',440,208,'SS Analisis Polinasi '+GHN[g]+'<br>Bunga × Kunjungan → Reject / grafik per minggu')}</div>`
-      +`<div style="width:440px;height:210px;overflow:hidden;background:#f8fafc;border:1px solid #e5e7eb;border-radius:6px;padding:8px 12px"><div style="font-size:15px;color:#374151;font-weight:700;margin-bottom:2px">Kesimpulan</div>${ed('lb_'+g+'_kes',kes,'lbn')}</div></div></div>`]);
+    const head=t=>`<div style="font-size:17px;font-weight:700;color:#374151;margin-bottom:6px">${t}</div>`;
+    S.push(['Lebah & Polinasi '+GHN[g],
+      `<div style="display:flex;gap:12px">`
+      +`<div>${head('Laporan Tren mingguan '+GHN[g])}${slot('lebah_'+g+'_tren',440,505,'SS halaman 1 Laporan Tren mingguan '+GHN[g]+'<br>Bee → Trend → Laporan Tren → Mingguan → '+GHN[g]+' → Buat laporan')}</div>`
+      +`<div>${head('Analisis Polinasi '+GHN[g])}${slot('lebah_'+g+'_polinasi',440,505,'SS halaman 1 Laporan Analisis Polinasi '+GHN[g]+'<br>Bee → Polinasi → Analisis polinasi per bay → '+GHN[g]+' → Laporan')}</div>`
+      +`</div>`]);
   });
 
   /* Gagasan */

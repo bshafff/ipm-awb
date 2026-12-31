@@ -1,5 +1,5 @@
 {
-  "version": "1.12.3",
+  "version": "1.12.4",
   "released": "2026-12-31",
-  "notes": "Presentasi: slide Analisis Polinasi GH 1/GH 2 diganti Lebah & Polinasi — 4 angka kunci (kunjungan minggu ini, populasi koloni, flowering, r kunjungan ke reject), kotak screenshot Laporan Tren mingguan Bee di kiri, kotak screenshot Analisis Polinasi Bee di kanan atas, dan kesimpulan kunjungan-populasi, kejadian penting, bunga-kunjungan-reject, serta bay perlu dicek."
+  "notes": "Presentasi: slide Lebah & Polinasi GH 1/GH 2 disederhanakan mengikuti laporan Bee sekarang — hanya dua kotak screenshot halaman pertama Laporan Tren mingguan dan Laporan Analisis Polinasi, tanpa angka kunci dan kesimpulan salinan karena sudah ada di laporan Bee."
 }
